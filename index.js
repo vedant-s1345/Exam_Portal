@@ -11,6 +11,14 @@ app.get("/",(req,res)=>{
     res.render("profession.ejs");
 });
 
+app.get("/student_login",(req,res)=>{
+    res.render("student_login");
+});
+
+app.get("/teacher_login",(req,res)=>{
+    res.render("teacher_login");
+})
+
 app.listen('3000',()=>{
     console.log("Server is running");
-})
+});
