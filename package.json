@@ -1,0 +1,25 @@
+{
+  "name": "exam-portal",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ChaitanyaDeore15/Exam-Portal.git"
+  },
+  "author": "Chaitanya",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/ChaitanyaDeore15/Exam-Portal/issues"
+  },
+  "homepage": "https://github.com/ChaitanyaDeore15/Exam-Portal#readme",
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "mysql2": "^3.12.0",
+    "nodemon": "^3.1.9"
+  }
+}
