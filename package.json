@@ -17,6 +17,7 @@
   },
   "homepage": "https://github.com/ChaitanyaDeore15/Exam-Portal#readme",
   "dependencies": {
+    "bcrypt": "^5.1.1",
     "ejs": "^3.1.10",
     "express": "^4.21.2",
     "mysql2": "^3.12.0",
