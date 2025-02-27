@@ -3,9 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Teacher Login</title>
 </head>
 <body>
-    Teacher login 
+    <h2>Teacher Login</h2>
+    <form action="/teacher_login" method="POST">
+        <label for="username">Username:</label>
+        <input type="text" name="username" required>
+        <label for="password">Password:</label>
+        <input type="password" name="password" required>
+        <button type="submit">Login</button>
+    </form>
+    <button type="button" onclick="redirectTo('teacher_signup')">Sign Up</button>
+    <script>
+        function redirectTo(page){
+            window.location.href = page;
+        }
+    </script>
 </body>
 </html>

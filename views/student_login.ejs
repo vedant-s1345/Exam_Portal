@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teacher Login</title>
+    <title>Student Login</title>
 </head>
 <body>
-    <h2>Teacher Login</h2>
+    <h2>Student Login</h2>
     <form action="/student_login" method="POST">
         <label for="username">Username:</label>
         <input type="text" name="username" required>
@@ -14,5 +14,11 @@
         <input type="password" name="password" required>
         <button type="submit">Login</button>
     </form>
+    <button type="button" onclick="redirectTo('student_signup')">Sign Up</button>
+    <script>
+        function redirectTo(page){
+            window.location.href = page;
+        }
+    </script>
 </body>
 </html>
