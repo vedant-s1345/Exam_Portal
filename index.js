@@ -1,7 +1,6 @@
 const express = require('express');
 const app = express();
 const path = require("path");
-const bcrypt = require("bcrypt");
 const mysql = require('mysql2');
 
 app.use(express.urlencoded({extended:true}));
@@ -16,7 +15,6 @@ const connection = mysql.createConnection({
 });
 
 app.get("/",(req,res)=>{
-    console.log("Redirected to profession  page");
     res.render("profession.ejs");
 });
 
@@ -28,7 +26,21 @@ app.get("/student_login",(req,res)=>{
 
 app.post("/student_login",(req,res)=>{
     const {username,password} = req.body;
-    console.log("Username : ",username);
+    let q=`SELECT * FROM Student WHERE username = ?`;
+    connection.query(q,[username] , (err, result)=>{
+        if (err) throw err;
+        if (result.length > 0) {
+            const student = result[0];
+            if(password == student.Password){
+                res.send("Welcome");
+            }
+            else{
+                res.send("Invalid");
+            }
+        } else {
+            res.send("No such teacher found");
+        }
+    })
 });
 
 //Student signup page
@@ -38,7 +50,6 @@ app.get("/student_signup",(req,res)=>{
 
 app.post("/student_signup",(req,res)=>{
     const {username,password} = req.body;
-    console.log("Username : ",username);
     let q = `INSERT INTO Student(Username, Password) VALUE('${username}','${password}') `;
     try{
         connection.query(q,(err,result)=>{
@@ -58,7 +69,21 @@ app.get("/teacher_login",(req,res)=>{
 
 app.post("/teacher_login",(req,res)=>{
     const {username,password} = req.body;
-    console.log("Username : ",username);
+    let q=`SELECT * FROM Teacher WHERE username = ?`;
+    connection.query(q,[username] , (err, result)=>{
+        if (err) throw err;
+        if (result.length > 0) {
+            const teacher = result[0];
+            if(password == teacher.Password){
+                res.send("Welcome");
+            }
+            else{
+                res.send("Invalid");
+            }
+        } else {
+            res.send("No such teacher found");
+        }
+    })
 });
 
 
@@ -69,7 +94,6 @@ app.get("/teacher_signup",(req,res)=>{
 
 app.post("/teacher_signup",(req,res)=>{
     const {username,password} = req.body;
-    console.log("Username : ",username);
     let q = `INSERT INTO Teacher(Username, Password) VALUE('${username}','${password}') `;
     try{
         connection.query(q,(err,result)=>{
