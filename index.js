@@ -21,7 +21,7 @@ app.get("/",(req,res)=>{
 
 //Student Logging Page
 app.get("/student_login",(req,res)=>{
-    res.render("student_login");
+    res.render("student_login",{message : null});
 });
 
 app.post("/student_login",(req,res)=>{
@@ -35,10 +35,10 @@ app.post("/student_login",(req,res)=>{
                 res.send("Welcome");
             }
             else{
-                res.send("Invalid");
+                res.render("student_login",{ message: "Invalid Username or Password" });
             }
         } else {
-            res.send("No such teacher found");
+            res.render("student_login",{ message: "No such student found" });
         }
     })
 });
@@ -64,7 +64,7 @@ app.post("/student_signup",(req,res)=>{
 
 //Teacher logging page
 app.get("/teacher_login",(req,res)=>{
-    res.render("teacher_login");
+    res.render("teacher_login",{message : null});
 });
 
 app.post("/teacher_login",(req,res)=>{
@@ -78,10 +78,10 @@ app.post("/teacher_login",(req,res)=>{
                 res.send("Welcome");
             }
             else{
-                res.send("Invalid");
+                res.render("teacher_login",{ message: "Invalid Username or Password" });
             }
         } else {
-            res.send("No such teacher found");
+            res.render("teacher_login",{ message: "No such student found" });
         }
     })
 });

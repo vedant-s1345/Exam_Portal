@@ -4,6 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Teacher Login</title>
+    <script>
+        window.onload = function() {
+        var message = "<%= message %>";  
+        if (message && message !== "null") {
+            alert(message);
+        }
+    };</script>
 </head>
 <body>
     <h2>Teacher Login</h2>
