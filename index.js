@@ -64,7 +64,7 @@ app.post("/teacher_login",(req,res)=>{
 
 //Teacher Sign up page
 app.get("/teacher_signup",(req,res)=>{
-    res.render("student_signup");
+    res.render("teacher_signup");
 })
 
 app.post("/teacher_signup",(req,res)=>{
