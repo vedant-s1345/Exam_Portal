@@ -110,6 +110,11 @@ app.get("/guidelines",(req,res)=>{
     res.render("guidelines");
 });
 
+//questions page
+app.get("/question",(req,res)=>{
+    res.render("question");
+});
+
 app.listen('3000',()=>{
     console.log("Server is running");
 });

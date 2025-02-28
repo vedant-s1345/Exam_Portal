@@ -8,7 +8,7 @@
 <body>
     <input type="checkbox" id="aggrement" onchange="conditions_accepted()" name="aggreement">
     <label for="aggrement">Terms and Conditions</label>
-    <button type="button" id="starttestbutton" disabled>Start Test</button>
+    <button type="button" id="starttestbutton" onclick="redirectTo('question')" disabled>Start Test</button>
     <script>
         function conditions_accepted(){
             const checkbox = document.getElementById('aggrement');
@@ -18,6 +18,9 @@
             }else{
                 button.disabled = true;
             }
+        }
+        function redirectTo(page){
+            window.location.href = page;
         }
     </script>
 </body>
