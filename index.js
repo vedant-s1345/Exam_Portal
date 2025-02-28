@@ -105,6 +105,10 @@ app.post("/teacher_signup",(req,res)=>{
     }
 });
 
+//guidelines page
+app.get("/guidelines",(req,res)=>{
+    res.render("guidelines");
+});
 
 app.listen('3000',()=>{
     console.log("Server is running");
