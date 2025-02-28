@@ -105,6 +105,7 @@ app.post("/teacher_signup",(req,res)=>{
     }
 });
 
+//server started
 app.listen('3000',()=>{
     console.log("Server is running");
 });
