@@ -10,6 +10,10 @@
     <label for="aggrement">Terms and Conditions</label>
     <button type="button" id="starttestbutton" onclick="redirectTo('question')" disabled>Start Test</button>
     <script>
+
+        const timerDuration = "<%= timerDuration %>";
+        sessionStorage.setItem('examTimer', timerDuration);
+
         function conditions_accepted(){
             const checkbox = document.getElementById('aggrement');
             const button = document.getElementById('starttestbutton');

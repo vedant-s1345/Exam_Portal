@@ -62,7 +62,6 @@ app.post("/student_signup",(req,res)=>{
     }
 });
 
-
 //Teacher logging page
 app.get("/teacher_login",(req,res)=>{
     res.render("teacher_login",{message : null});
@@ -107,13 +106,19 @@ app.post("/teacher_signup",(req,res)=>{
 });
 
 //guidelines page
-app.get("/guidelines",(req,res)=>{
-    res.render("guidelines");
+app.get("/guidelines", (req, res) => {
+    const timerDuration = '03:00:00';  // or fetch from DB
+    res.render("guidelines", { timerDuration });
 });
 
 //questions page
 app.get("/question",(req,res)=>{
     res.render("question");
+});
+
+// Auto Submit Test
+app.get("/submit_test", (req, res) => {
+    res.send("Test submitted automatically due to time expiry.");
 });
 
 app.listen('3000',()=>{

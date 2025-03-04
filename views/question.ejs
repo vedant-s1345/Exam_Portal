@@ -1,11 +1,60 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Exam Questions</title>
 </head>
-<body>
-    question page
+<body onload="startFullScreen()">
+
+<h1>Exam Questions</h1>
+<div id="timer">03:00:00</div>
+
+<!-- Add your questions here -->
+<p>Question 1: What is 2 + 2?</p>
+
+<script>
+    function startFullScreen() {
+        if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen();
+        } 
+    }
+
+    let timeParts = sessionStorage.getItem('examTimer')?.split(':') || ["03", "00", "00"];
+    let hours = parseInt(timeParts[0]);
+    let minutes = parseInt(timeParts[1]);
+    let seconds = parseInt(timeParts[2]);
+
+    function updateTimer() {
+        if (seconds === 0) {
+            if (minutes === 0) {
+                if (hours === 0) {
+                    alert("Time's up! Test will be submitted.");
+                    window.location.href = '/submit_test';
+                    return;
+                } else {
+                    hours--;
+                    minutes = 59;
+                    seconds = 59;
+                    console.log("minutes = ",minutes,"seconds = ",seconds);
+                }
+            } else {
+                minutes--;
+                seconds = 59;
+            }
+        } else {
+            seconds--;
+        }
+
+        document.getElementById('timer').innerText =
+            `${hours.toString().padStart(2, '0')} : ${minutes.toString().padStart(2, '0')} : ${seconds.toString().padStart(2, '0')}`;
+
+        sessionStorage.setItem('examTimer', `${hours}:${minutes}:${seconds}`);
+    }
+
+    setInterval(updateTimer, 1000);
+
+    window.addEventListener("blur", () => {
+        alert("You switched tabs! This is not allowed.");
+    });
+</script>
 </body>
 </html>
