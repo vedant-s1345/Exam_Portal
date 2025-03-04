@@ -76,7 +76,7 @@ app.post("/teacher_login",(req,res)=>{
         if (result.length > 0) {
             const teacher = result[0];
             if(password == teacher.Password){
-                res.send("Welcome");
+                res.render("teacher_home",{teacher});
             }
             else{
                 res.render("teacher_login",{ message: "Invalid Username or Password" });
