@@ -32,7 +32,8 @@ app.post("/student_login",(req,res)=>{
         if (result.length > 0) {
             const student = result[0];
             if(password == student.Password){
-                res.send("Welcome");
+                // res.send("Inside page");
+                res.render("student_home",{student});
             }
             else{
                 res.render("student_login",{ message: "Invalid Username or Password" });
