@@ -12,7 +12,12 @@
         <input type="text" name="username" required>
         <label for="password">Password:</label>
         <input type="password" name="password" required>
-        <button type="submit">Submit</button>
+        <button type="submit" onclick="redirectTo('teacher_login')">Submit</button>
     </form>
+    <script>
+        function redirectTo(page){
+            window.location.href = page;
+        }
+    </script>
 </body>
 </html>

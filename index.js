@@ -112,8 +112,8 @@ app.get("/guidelines", (req, res) => {
 });
 
 //questions page
-app.get("/question",(req,res)=>{
-    res.render("question");
+app.get("/exam",(req,res)=>{
+    res.render("exam");
 });
 
 // Auto Submit Test
