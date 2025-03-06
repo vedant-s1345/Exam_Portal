@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <table>
+        <tr>
+            <th>Teacher ID</th>
+            <th>Classroom ID</th>
+            <th>
+                <form method="post" action="/teacher/<%= teacher.teacherId %>/manageClassroom/createclassroom">
+                    <button type="submit">CREATE Classroom</button>
+                </form>
+            </th>
+        </tr>
+        <% for (classroom of classrooms) {%>
+            <tr>
+                <th><%= teacher.teacherId %></th>
+                <th><%= classroom.classroomId %></th>
+                <th>
+                    <form method="post" action="/teacher/<%= teacher.teacherId %>/manageClassroom/<%= classroom.classroomId %>/createtest">
+                        <button type="submit">CREATE TEST</button>
+                    </form>
+                </th>
+            </tr>
+        <% } %>
+    </table>
+
+</body>
+</html>

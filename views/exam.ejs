@@ -3,58 +3,129 @@
 <head>
     <title>Exam Questions</title>
 </head>
-<body onload="startFullScreen()">
+<body onload="startExam()">
 
 <h1>Exam Questions</h1>
 <div id="timer">03:00:00</div>
 
-<!-- Add your questions here -->
-<p>Question 1: What is 1+1?</p>
+<div class="question-container">
+    <p id="question-text"></p>
+    <input type="radio" name="answer" value="A"><span id="optionA"></span><br>
+    <input type="radio" name="answer" value="B"><span id="optionB"></span><br>
+    <input type="radio" name="answer" value="C"><span id="optionC"></span><br>
+    <input type="radio" name="answer" value="D"><span id="optionD"></span><br>
+</div>
+
+<button type="button" onclick="prevQuestion()">Previous</button>
+<button type="button" onclick="nextQuestion()">Next</button>
+<button type="submit" onclick="submitTest()">Submit Test</button>
 
 <script>
+    let questions = JSON.parse('<%- questionsJSON %>');
+    let currentQuestionIndex = 0;
+
+    function showQuestion(index) {
+        const q = questions[index];
+        document.getElementById('question-text').innerText = (index+1) + ". " + q.question_text;
+        document.getElementById('optionA').innerText = q.optionA;
+        document.getElementById('optionB').innerText = q.optionB;
+        document.getElementById('optionC').innerText = q.optionC;
+        document.getElementById('optionD').innerText = q.optionD;
+
+        loadAnswer(index);
+    }
+
+    function saveAnswer() {
+        const selectedOption = document.querySelector("input[name='answer']:checked");
+        if (selectedOption) {
+            sessionStorage.setItem(`answer_${questions[currentQuestionIndex].questionId}`, selectedOption.value);
+        }
+    }
+
+    function loadAnswer(index) {
+        const savedAnswer = sessionStorage.getItem(`answer_${questions[index].questionId}`);
+        if (savedAnswer) {
+            document.querySelector(`input[name='answer'][value='${savedAnswer}']`).checked = true;
+        } else {
+            document.querySelectorAll("input[name='answer']").forEach(input => input.checked = false);
+        }
+    }
+
+    function prevQuestion() {
+        if (currentQuestionIndex > 0) {
+            saveAnswer();
+            currentQuestionIndex--;
+            showQuestion(currentQuestionIndex);
+        }
+    }
+
+    function nextQuestion() {
+        if (currentQuestionIndex < questions.length - 1) {
+            saveAnswer();
+            currentQuestionIndex++;
+            showQuestion(currentQuestionIndex);
+        } else {
+            saveAnswer();
+            alert("This was the last question.");
+        }
+    }
+
+    function startExam() {
+        startFullScreen();
+        showQuestion(0);
+
+        let timeParts = sessionStorage.getItem('examTimer')?.split(':') || ["03", "00", "00"];
+        let hours = parseInt(timeParts[0]);
+        let minutes = parseInt(timeParts[1]);
+        let seconds = parseInt(timeParts[2]);
+
+        function updateTimer() {
+            if (seconds === 0) {
+                if (minutes === 0) {
+                    if (hours === 0) {
+                        alert("Time's up! Submitting test...");
+                        submitTest();
+                        return;
+                    } else {
+                        hours--;
+                        minutes = 59;
+                        seconds = 59;
+                    }
+                } else {
+                    minutes--;
+                    seconds = 59;
+                }
+            } else {
+                seconds--;
+            }
+
+            document.getElementById('timer').innerText = 
+                `${hours.toString().padStart(2, '0')} : ${minutes.toString().padStart(2, '0')} : ${seconds.toString().padStart(2, '0')}`;
+
+            sessionStorage.setItem('examTimer', `${hours}:${minutes}:${seconds}`);
+        }
+
+        setInterval(updateTimer, 1000);
+    }
+
     function startFullScreen() {
         if (document.documentElement.requestFullscreen) {
             document.documentElement.requestFullscreen();
-        } 
-    }
-
-    let timeParts = sessionStorage.getItem('examTimer')?.split(':') || ["03", "00", "00"];
-    let hours = parseInt(timeParts[0]);
-    let minutes = parseInt(timeParts[1]);
-    let seconds = parseInt(timeParts[2]);
-
-    function updateTimer() {
-        if (seconds === 0) {
-            if (minutes === 0) {
-                if (hours === 0) {
-                    alert("Time's up! Test will be submitted.");
-                    window.location.href = '/submit_test';
-                    return;
-                } else {
-                    hours--;
-                    minutes = 59;
-                    seconds = 59;
-                    console.log("minutes = ",minutes,"seconds = ",seconds);
-                }
-            } else {
-                minutes--;
-                seconds = 59;
-            }
-        } else {
-            seconds--;
         }
-
-        document.getElementById('timer').innerText =
-            `${hours.toString().padStart(2, '0')} : ${minutes.toString().padStart(2, '0')} : ${seconds.toString().padStart(2, '0')}`;
-
-        sessionStorage.setItem('examTimer', `${hours}:${minutes}:${seconds}`);
     }
 
-    setInterval(updateTimer, 1000);
-
-    window.addEventListener("blur", () => {
+    function handleTabSwitch() {
         alert("You switched tabs! This is not allowed.");
-    });
+    }
+
+    window.addEventListener("blur", handleTabSwitch);
+
+    function submitTest() {
+        saveAnswer(); 
+        window.removeEventListener("blur", handleTabSwitch);
+        window.location.href = `/student/<%= username %>`;
+    }
 </script>
+
 </body>
 </html>

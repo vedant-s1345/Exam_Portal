@@ -6,9 +6,10 @@
     <title>Document</title>
 </head>
 <body>
+    <h1>Student = <%= username %></h1>
     <input type="checkbox" id="aggrement" onchange="conditions_accepted()" name="aggreement">
     <label for="aggrement">Terms and Conditions</label>
-    <button type="button" id="starttestbutton" onclick="redirectTo('exam')" disabled>Start Test</button>
+    <button type="button" id="starttestbutton" onclick="redirectTo('<%= username %>','exam1/exam')" disabled>Start Test</button>
     <script>
 
         const timerDuration = "<%= timerDuration %>";
@@ -23,8 +24,8 @@
                 button.disabled = true;
             }
         }
-        function redirectTo(page){
-            window.location.href = page;
+        function redirectTo(username,path){
+            window.location.href = `/student/${username}/${path}`;
         }
     </script>
 </body>

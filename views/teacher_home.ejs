@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+    <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,13 +6,15 @@
     <title>Document</title>
 </head>
 <body>
-    <h1>Teacher Name = <%= teacher.Username %></h1>
-    <button type="button" onclick="redirectTo('teacher_login')">Logout</button>
-    <button type="button">Assign Exams</button>
-    <button type="button">Manage Classroom</button>
-    <button type="button">Past Exams</button>
+    <h1>Teacher Name = <%= teacher.username %></h1>
+    <button type="button" onclick="redirectTologout('/teacher_login')">Logout</button>
+    <form method="post" action="/teacher/<%= teacher.teacherId %>/manageClassroom">
+        <button type="submit">Manage Classrooms</button>
+    </form>
+    <button type="button"></button>
+    <button type="button"></button>
     <script>
-        function redirectTo(page){
+        function redirectTologout(page){
             window.location.href = page;
         }
     </script>

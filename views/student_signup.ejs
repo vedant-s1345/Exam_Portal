@@ -8,9 +8,11 @@
 <body>
     <h2>Student Sign Up</h2>
     <form action="/student_signup" method="POST">
-        <label for="username">Username:</label>
+        <label for="studentId">Id : </label>
+        <input type="text" name="studentId" required>
+        <label for="username">Username : </label>
         <input type="text" name="username" required>
-        <label for="password">Password:</label>
+        <label for="password">Password : </label>
         <input type="password" name="password" required>
         <button type="submit" onclick="redirectTo('student_login')">Login</button>
     </form>

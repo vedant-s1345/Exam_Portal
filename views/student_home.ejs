@@ -6,13 +6,14 @@
     <title>Document</title>
 </head>
 <body>
-    <h1>Student = <%= student.Username %></h1>
-    <button type="button" onclick="redirectTo('student_login')">logout</button>
-
-    <button type="button" onclick="redirectTo('guidelines')">Exam 1</button>
+    <h1>Student = <%= student.username %></h1>
+    <button type="button" onclick="redirectTologin('/student_login')">logout</button>
     <script>
-        function redirectTo(page){
+        function redirectTologin(page){
             window.location.href = page;
+        }
+        function redirectTo(username,path){
+            window.location.href = `/student/${username}/${path}`;
         }
     </script>
 </body>

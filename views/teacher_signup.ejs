@@ -8,16 +8,14 @@
 <body>
     <h2>Teacher Sign Up</h2>
     <form action="/teacher_signup" method="POST">
+        <label for="teacherId">Teacher ID :</label>
+        <input type="text" name="teacherId" required>
         <label for="username">Username:</label>
         <input type="text" name="username" required>
         <label for="password">Password:</label>
         <input type="password" name="password" required>
-        <button type="submit" onclick="redirectTo('teacher_login')">Submit</button>
+        <button type="submit">Submit</button>
     </form>
-    <script>
-        function redirectTo(page){
-            window.location.href = page;
-        }
-    </script>
+
 </body>
 </html>

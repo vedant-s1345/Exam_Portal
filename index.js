@@ -31,9 +31,8 @@ app.post("/student_login",(req,res)=>{
         if (err) throw err;
         if (result.length > 0) {
             const student = result[0];
-            if(password == student.Password){
-                // res.send("Inside page");
-                res.render("student_home",{student});
+            if(password == student.password){
+                res.redirect(`/student/${student.studentId}`);
             }
             else{
                 res.render("student_login",{ message: "Invalid Username or Password" });
@@ -44,18 +43,32 @@ app.post("/student_login",(req,res)=>{
     })
 });
 
+//student home page
+app.get("/student/:studentId", (req, res) => {
+    const { studentId } = req.params;
+    let get_student = `SELECT * FROM student WHERE studentId = ?`;
+    connection.query(get_student, [studentId], (err, result) => {
+        if (err) throw err;
+        if (result.length > 0) {
+            res.render("student_home", { student: result[0] });
+        } else {
+            res.send("Student not found");
+        }
+    });
+});
+
 //Student signup page
 app.get("/student_signup",(req,res)=>{
     res.render("student_signup");
 })
 
 app.post("/student_signup",(req,res)=>{
-    const {username,password} = req.body;
-    let q = `INSERT INTO Student(Username, Password) VALUE('${username}','${password}') `;
+    const {studentId,username,password} = req.body;
+    let q = `INSERT INTO student(studentId,username, password) VALUE('${studentId}','${username}','${password}') `;
     try{
         connection.query(q,(err,result)=>{
             if(err) throw err;
-            console.log("Student inserted");
+            res.redirect("/student_login");
         });
     }catch(err){
         alert(err);
@@ -74,8 +87,8 @@ app.post("/teacher_login",(req,res)=>{
         if (err) throw err;
         if (result.length > 0) {
             const teacher = result[0];
-            if(password == teacher.Password){
-                res.render("teacher_home",{teacher});
+            if(password == teacher.password){
+                res.redirect(`/teacher/${teacher.teacherId}`);
             }
             else{
                 res.render("teacher_login",{ message: "Invalid Username or Password" });
@@ -86,40 +99,75 @@ app.post("/teacher_login",(req,res)=>{
     })
 });
 
+//teacher home page
+app.get("/teacher/:teacherId",(req,res)=>{
+    const {teacherId} = req.params;
+    let get_teacher = `SELECT * FROM teacher WHERE teacherId = ?`;
+    connection.query(get_teacher,[teacherId],(err,result)=>{
+        if (err) throw err;
+        if (result.length>0){
+            res.render("teacher_home",{teacher : result[0]});
+        }
+     })
+})
+
+//teacher going to manage a classroom
+app.post("/teacher/:teacherId/manageClassroom",(req,res)=>{
+    const {teacherId} = req.params;
+    let get_classroomId = `SELECT classroomId FROM manageclassroom WHERE teacherId = ?`;
+    
+    connection.query(get_classroomId,[teacherId],(err,result_classroom)=>{
+        if(err) throw err;
+        let get_teacher = `SELECT * FROM teacher WHERE teacherId = ?`;
+        connection.query(get_teacher,[teacherId],(err,result_teacher)=>{
+            if (err) throw err;
+            if (result_teacher.length>0){
+                res.render("manage_classroom",{teacher : result_teacher[0], classrooms : result_classroom});
+            }
+        })
+    })
+});
+
+//teacher adding a test
+app.post("/teacher/:teacherId/manageClassroom/:classroomId/createtest",(req,res)=>{
+    const {teacherId, classroomId} = req.params;
+    let get_teacher = `SELECT * FROM  teacher WHERE teacherID = ?`;
+    connection.query(get_teacher,[teacherId],(err,result_teacher)=>{
+        if (err) throw err;
+        res.render("createtest",{teacher : result_teacher[0], classroomId : classroomId});
+    })
+});
+
+//creating test
+app.post("/teacher/:teacherId/manageClassroom/:classroomId/createtest/addtest",(req,res)=>{
+    let {examId,teacherId,classroomId,subject,number_of_questions,marks,duration,status} = req.body;
+    let insert_exam = `INSERT INTO exam VALUE(?,?,?,?,?,?,?,?)`;
+    connection.query(insert_exam, [examId,teacherId,classroomId,subject,number_of_questions,marks,duration,status],(err,result_insertion)=>{
+        if(err) throw err;
+        const {teacherId} = req.params;
+        console.log(teacherId);
+        res.redirect(`/teacher/${teacherId}`);
+    })
+});
 
 //Teacher Sign up page
 app.get("/teacher_signup",(req,res)=>{
     res.render("teacher_signup");
-})
+});
 
 app.post("/teacher_signup",(req,res)=>{
-    const {username,password} = req.body;
-    let q = `INSERT INTO Teacher(Username, Password) VALUE('${username}','${password}') `;
+    let {teacherId,username,password} = req.body;
+    let q = `INSERT INTO teacher(teacherId,username, password) VALUES('${teacherId}','${username}','${password}') `;
     try{
         connection.query(q,(err,result)=>{
             if(err) throw err;
-            console.log("Teacher inserted");
+            res.render("teacher_login",{message : "Login Again"});
         });
     }catch(err){
         alert(err);
     }
 });
 
-//guidelines page
-app.get("/guidelines", (req, res) => {
-    const timerDuration = '03:00:00';  // or fetch from DB
-    res.render("guidelines", { timerDuration });
-});
-
-//questions page
-app.get("/exam",(req,res)=>{
-    res.render("exam");
-});
-
-// Auto Submit Test
-app.get("/submit_test", (req, res) => {
-    res.send("Test submitted automatically due to time expiry.");
-});
 
 app.listen('3000',()=>{
     console.log("Server is running");
