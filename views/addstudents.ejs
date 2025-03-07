@@ -7,6 +7,37 @@
 </head>
 <body>
     <h1>Teacher = <%= teacherId %></h1>
-    <h2>Classsroom = <%= classroomId %></h2>
+    <h2>Classroom = <%= classroomId %></h2>
+    <table>
+        <tr>
+            <th>StudentId</th>
+            <th>Name</th>
+            <th>
+                <form method="post" action="/teacher/<%= teacherId %>/manageClassroom/createClassroom/addstudentstoclass">
+                    <button type="submit">Done</button>
+                </form>
+            </th>
+        </tr>
+
+        <%
+            const addedIds = addedstudentIds.map(s => s.studentId);
+        %>
+
+        <% for(student of students) { %>
+            <tr>
+                <th><%= student.studentId %></th>
+                <th><%= student.username %></th>
+                <th>
+                    <% if (addedIds.includes(student.studentId)) { %>
+                        <button disabled>Added</button>
+                    <% } else { %>
+                    <form method="post" action="/teacher/<%= teacherId %>/manageClassroom/<%= classroomId %>/addstudent/<%= student.studentId %>">
+                        <button type="submit">Add</button>
+                    </form>
+                    <% } %>
+                </th>
+            </tr>
+        <% } %>
+    </table>
 </body>
 </html>

@@ -163,9 +163,45 @@ app.post("/teacher/:teacherId/manageClassroom/createClassroom/addteachertoclassr
     let insert_teacher = `INSERT INTO manageclassroom(teacherId,classroomId) VALUE(?,?)`;
     connection.query(insert_teacher,[creatingteacherId,classroomId],(err,result)=>{
         if (err) throw err;
-        res.render("addstudents",{teacherId : teacherId,classroomId : classroomId});
+        let get_all_students = `SELECT * FROM student`;
+        connection.query(get_all_students,(err, result_all_students)=>{
+            let get_added_students = `SELECT studentId FROM classroom WHERE classroomId = ?`;
+            connection.query(get_added_students,[classroomId],(err,result_added_students)=>{
+                if (err) throw err;
+                const addedstudentIds = result_added_students.map(row => row.studentId);
+                res.render("addstudents",{teacherId : teacherId,classroomId : classroomId,students : result_all_students, addedstudentIds : addedstudentIds});
+            })
+        })
     })
 });
+
+app.get("/teacher/:teacherId/manageClassroom/createClassroom/addstudent/:classroomId",(req,res)=>{
+    const {teacherId, classroomId} = req.params;
+    let get_all_students = `SELECT * FROM student`;
+    connection.query(get_all_students,(err, result_all_students)=>{
+        let get_added_students = `SELECT studentId FROM classroom WHERE classroomId = ?`;
+        connection.query(get_added_students,[classroomId],(err,result_added_students)=>{
+            if (err) throw err;
+            res.render("addstudents",{teacherId : teacherId,classroomId : classroomId,students : result_all_students, addedstudentIds : result_added_students});
+        })
+    })
+});
+
+//adding a student to a classroom
+app.post("/teacher/:teacherId/manageClassroom/:classroomId/addstudent/:studentId",(req,res)=>{
+    const {teacherId , classroomId,studentId} = req.params;
+    let insert_student = `INSERT INTO classroom VALUE(?,?)`;
+    connection.query(insert_student,[classroomId,studentId],(err,result)=>{
+        if(err) throw err;
+        res.redirect(`/teacher/${teacherId}/manageClassroom/createClassroom/addstudent/${classroomId}`);
+    })
+});
+
+//Classrooom creation done
+app.post("/teacher/:teacherId/manageClassroom/createClassroom/addstudentstoclass",(req,res)=>{
+    const {teacherId} = req.params;
+    res.redirect(`/teacher/${teacherId}`);
+})
 
 //Teacher Sign up page
 app.get("/teacher_signup",(req,res)=>{
