@@ -150,6 +150,23 @@ app.post("/teacher/:teacherId/manageClassroom/:classroomId/createtest/addtest",(
     })
 });
 
+//creating new classroom
+app.post("/teacher/:teacherId/manageClassroom/createClassroom",(req,res)=>{
+    const {teacherId} =req.params;
+    res.render("createClassroom",{teacherId : teacherId});
+});
+
+//adding teacher to a classroom
+app.post("/teacher/:teacherId/manageClassroom/createClassroom/addteachertoclassroom",(req,res)=>{
+    const {creatingteacherId,classroomId} = req.body;
+    const {teacherId} = req.params;
+    let insert_teacher = `INSERT INTO manageclassroom(teacherId,classroomId) VALUE(?,?)`;
+    connection.query(insert_teacher,[creatingteacherId,classroomId],(err,result)=>{
+        if (err) throw err;
+        res.render("addstudents",{teacherId : teacherId,classroomId : classroomId});
+    })
+});
+
 //Teacher Sign up page
 app.get("/teacher_signup",(req,res)=>{
     res.render("teacher_signup");
