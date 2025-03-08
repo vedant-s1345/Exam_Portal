@@ -221,6 +221,54 @@ app.post("/teacher_signup",(req,res)=>{
     }
 });
 
+//View Classroom
+app.post("/teacher/:teacherId/manageClassroom/:classroomId/viewstudents", (req, res) => {
+    const { teacherId, classroomId } = req.params;
+    let get_students_in_class = `SELECT studentId FROM classroom WHERE classroomId = ?`;
+
+    connection.query(get_students_in_class, [classroomId], (err, result_studentIds_in_class) => {
+        if (err) {
+            return res.send("Database error");
+        }
+        if (result_studentIds_in_class.length === 0) {
+            return res.render("viewstudents", { teacherId, classroomId, students: [] });
+        }
+        const studentIds = result_studentIds_in_class.map(row => row.studentId);
+        let get_student_details = `SELECT studentId, username FROM student WHERE studentId IN (?)`;
+        connection.query(get_student_details, [studentIds], (err, result_students) => {
+            if (err) throw err;
+            res.render("viewstudents", { teacherId, classroomId, students: result_students });
+        });
+    });
+});
+
+//remove student from classroom
+app.post("/teacher/:teacherId/manageClassroom/:classroomId/viewstudents/:studentId/remove", (req, res) => {
+    const { teacherId, classroomId, studentId } = req.params;
+    let remove_student_query = `DELETE FROM classroom WHERE classroomId = ? AND studentId = ?`;
+    connection.query(remove_student_query, [classroomId, studentId], (err, result) => {
+        if (err) throw err;
+        res.redirect(`/teacher/${teacherId}/manageClassroom/${classroomId}/viewstudents`);
+    });
+});
+
+app.get("/teacher/:teacherId/manageClassroom/:classroomId/viewstudents", (req, res) => {
+    const { teacherId, classroomId } = req.params;
+    let get_students_in_class = `SELECT studentId FROM classroom WHERE classroomId = ?`;
+    connection.query(get_students_in_class, [classroomId], (err, result_studentIds_in_class) => {
+        if (err) throw err;
+        if (result_studentIds_in_class.length === 0) {
+            return res.render("viewstudents", { teacherId, classroomId, students: [] });
+        }
+        const studentIds = result_studentIds_in_class.map(row => row.studentId);
+        let get_student_details = `SELECT studentId, username FROM student WHERE studentId IN (?)`;
+        connection.query(get_student_details, [studentIds], (err, result_students) => {
+            if (err) throw err;
+            res.render("viewstudents", { teacherId, classroomId, students: result_students });
+        });
+    });
+});
+
 
 app.listen('3000',()=>{
     console.log("Server is running");

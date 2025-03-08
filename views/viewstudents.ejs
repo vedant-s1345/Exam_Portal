@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Classroom = <%= classroomId %></h1>
+    <h2>Teacher = <%= teacherId %></h2>
+    
+    <% if (students.length === 0) { %>
+        <p>No students in this classroom yet.</p>
+    <% } else { %>
+        <table border="1">
+            <tr>
+                <th>Student ID</th>
+                <th>Student Name</th>
+            </tr>
+            <% students.forEach(student => { %>
+                <tr>
+                    <th><%= student.studentId %></th>
+                    <th><%= student.username %></th>
+                    <th>
+                        <form method="post" action="/teacher/<%= teacherId %>/manageClassroom/<%= classroomId %>/viewstudents/<%= student.studentId %>/remove">
+                            <button type="submit">Remove</button>
+                        </form>
+                    </th>
+                </tr>
+            <% }) %>
+        </table>
+    <% } %>
+
+    <br>
+    <form method="get" action="/teacher/<%= teacherId %>">
+        <button type="submit">Back to Teacher Home</button>
+    </form>
+</body>
+</html>
