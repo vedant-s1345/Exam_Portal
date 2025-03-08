@@ -8,6 +8,9 @@
 <body>
     <h1>Classroom = <%= classroomId %></h1>
     <h2>Teacher = <%= teacherId %></h2>
+    <form method="post" action="/teacher/<%= teacherId %>/manageClassroom/<%= classroomId %>/deleteclassroom">
+        <button type="submit">DELETE CLASSROOM</button>
+    </form>
     
     <% if (students.length === 0) { %>
         <p>No students in this classroom yet.</p>

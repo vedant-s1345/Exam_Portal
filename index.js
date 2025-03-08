@@ -6,6 +6,7 @@ const mysql = require('mysql2');
 app.use(express.urlencoded({extended:true}));
 app.set("view engine","ejs");
 app.set("views",path.join(__dirname,"/views"));
+app.use(express.static('public'));
 
 const connection = mysql.createConnection({
     host : 'localhost',
@@ -112,6 +113,22 @@ app.get("/teacher/:teacherId",(req,res)=>{
 })
 
 //teacher going to manage a classroom
+app.get("/teacher/:teacherId/manageClassroom",(req,res)=>{
+    const {teacherId} = req.params;
+    let get_classroomId = `SELECT classroomId FROM manageclassroom WHERE teacherId = ?`;
+    
+    connection.query(get_classroomId,[teacherId],(err,result_classroom)=>{
+        if(err) throw err;
+        let get_teacher = `SELECT * FROM teacher WHERE teacherId = ?`;
+        connection.query(get_teacher,[teacherId],(err,result_teacher)=>{
+            if (err) throw err;
+            if (result_teacher.length>0){
+                res.render("manage_classroom",{teacher : result_teacher[0], classrooms : result_classroom});
+            }
+        })
+    })
+});
+
 app.post("/teacher/:teacherId/manageClassroom",(req,res)=>{
     const {teacherId} = req.params;
     let get_classroomId = `SELECT classroomId FROM manageclassroom WHERE teacherId = ?`;
@@ -268,6 +285,20 @@ app.get("/teacher/:teacherId/manageClassroom/:classroomId/viewstudents", (req, r
         });
     });
 });
+
+//delete classroom
+app.post("/teacher/:teacherId/manageClassroom/:classroomId/deleteclassroom",(req,res)=>{
+    const {teacherId, classroomId} = req.params;
+    let delete_query = `DELETE FROM manageclassroom WHERE classroomId = ? AND teacherId = ?`;
+    connection.query(delete_query,[classroomId,teacherId],(err,result_deleted)=>{
+        if (err) throw err;
+        let delete_classroom_students = `DELETE FROM classroom WHERE classroomId = ?`;
+        connection.query(delete_classroom_students,[classroomId],(err,result_all_deleted)=>{
+            if (err) throw err;
+            res.redirect(`/teacher/${teacherId}/manageClassroom`);
+        })
+    })
+})
 
 
 app.listen('3000',()=>{
