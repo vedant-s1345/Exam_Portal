@@ -11,8 +11,16 @@
     <form method="post" action="/teacher/<%= teacher.teacherId %>/manageClassroom">
         <button type="submit">Manage Classrooms</button>
     </form>
-    <button type="button"></button>
-    <button type="button"></button>
+    <div>
+        <h3>Classrooms : </h3>
+        <div>
+            <% classrooms.forEach((classroom, index) => { %>
+                <form method="get" action="/teacher/<%= teacher.teacherId %>/manageClassroom/<%= classroom.classroomId %>/viewstudents">
+                    <button type="submit" id="btn_<%= index %>">Classroom <%= classroom.classroomId %></button>
+                </form>
+            <% }); %>
+        </div>
+    </div>
     <script>
         function redirectTologout(page){
             window.location.href = page;

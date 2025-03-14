@@ -104,10 +104,20 @@ app.post("/teacher_login",(req,res)=>{
 app.get("/teacher/:teacherId",(req,res)=>{
     const {teacherId} = req.params;
     let get_teacher = `SELECT * FROM teacher WHERE teacherId = ?`;
-    connection.query(get_teacher,[teacherId],(err,result)=>{
+    let get_classrooms = `SELECT classroomId FROM manageclassroom WHERE teacherId = ?`;
+    connection.query(get_teacher,[teacherId],(err,result_teacher)=>{
         if (err) throw err;
-        if (result.length>0){
-            res.render("teacher_home",{teacher : result[0]});
+        if (result_teacher.length>0){
+            connection.query(get_classrooms, [teacherId], (err, result_classrooms) => {
+                if (err) throw err;
+
+                res.render("teacher_home", { 
+                    teacher: result_teacher[0], 
+                    classrooms: result_classrooms 
+                });
+            });
+        }else {
+            res.send("Teacher not found");
         }
      })
 })
