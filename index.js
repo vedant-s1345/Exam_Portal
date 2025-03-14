@@ -2,6 +2,9 @@ const express = require('express');
 const app = express();
 const path = require("path");
 const mysql = require('mysql2');
+const multer = require('multer');
+const xlsx = require('xlsx');
+const upload = multer({ dest: "uploads/" });
 
 app.use(express.urlencoded({extended:true}));
 app.set("view engine","ejs");
@@ -14,11 +17,6 @@ const connection = mysql.createConnection({
     database : 'exam_portal',
     password : 'pass123'
 });
-
-app.get("/",(req,res)=>{
-    res.render("profession.ejs");
-});
-
 
 //Student Logging Page
 app.get("/student_login",(req,res)=>{
@@ -173,9 +171,65 @@ app.post("/teacher/:teacherId/manageClassroom/:classroomId/createtest/addtest",(
         if(err) throw err;
         const {teacherId} = req.params;
         console.log(teacherId);
-        res.redirect(`/teacher/${teacherId}`);
+        res.redirect(`/teacher/${teacherId}/manageClassroom/${classroomId}/createtest/uploadQuestions?examId=${examId}`);
     })
 });
+
+//upload a test
+app.get("/teacher/:teacherId/manageClassroom/:classroomId/createtest/uploadQuestions", (req, res) => {
+    const { teacherId, classroomId } = req.params;
+    const { examId } = req.query; // Get examId from query parameters
+    if (!examId) {
+        return res.status(400).send("Exam ID is required.");
+    }
+    res.render("uploadQuestions", { teacherId, classroomId, examId });
+});
+
+
+app.post("/teacher/:teacherId/manageClassroom/:classroomId/createtest/uploadQuestions", upload.single("file"), (req, res) => {
+    const { teacherId, classroomId } = req.params;
+    const { examId } = req.body;
+    const filePath = req.file.path; // Get the uploaded file path
+
+    if (!examId) {
+        return res.status(400).send("Exam ID is required.");
+    }
+
+    // Read Excel file
+    const workbook = xlsx.readFile(filePath);
+    const sheetName = workbook.SheetNames[0];
+    const data = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]);
+
+    if (!data.length) {
+        return res.status(400).send("No questions found in the file.");
+    }
+
+    // Insert each question into the database
+    const insertQuery = `
+        INSERT INTO questions (examId, question_text, optionA, optionB, optionC, optionD, correct_answer)
+        VALUES ?
+    `;
+
+    const values = data.map(row => [
+        examId,
+        row.question_text,
+        row.optionA,
+        row.optionB,
+        row.optionC,
+        row.optionD,
+        row.correct_option
+    ]);
+
+    connection.query(insertQuery, [values], (err, result) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).send("Error inserting questions");
+        }
+
+        res.redirect(`/teacher/${teacherId}/manageClassroom`)
+    });
+});
+
 
 //view assigned exams
 app.post("/teacher/:teacherId/manageClassroom/:classroomId/view_assigned_exams",(req,res)=>{
@@ -186,7 +240,7 @@ app.post("/teacher/:teacherId/manageClassroom/:classroomId/view_assigned_exams",
         res.render("view_assigned_exams",{exams : result_exams,teacherId});
         console.log(result_exams);
     })
-})
+});
 
 //creating new classroom
 app.post("/teacher/:teacherId/manageClassroom/createClassroom",(req,res)=>{
