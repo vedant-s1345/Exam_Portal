@@ -7,22 +7,26 @@
     <style>
         header{
             background-color: rgba(44, 90, 205, 0.886);
-            height: 30px;
+            height: 10vh;
             color: white;
             text-align: center;
             margin-top: 0px;
             font-size: 25px;
         }
         #outer{
-            height: 400px;
+            height: 450px;
             width: 600px;
             border: 2px solid black;
             text-align: center;
             margin:auto;
-            margin-top: 170px;
+            margin-top: 15vh;
             background-color: rgba(82, 82, 231, 0.652);
             color: azure;
             border-radius: 50px;
+        }
+        #outer h1{
+            font-size: 50px;
+            font-weight: 900;
         }
         .inner{
             height: 300px;
@@ -62,10 +66,10 @@
 </head>
 <body>
 
-    <header>Online Exam Portal</header>
+    <header><h1>Online Exam Portal</h1></header>
     <div id="outer">
         <h1>
-            Login as:
+            Login as
         </h1>
         <div class="inner" id="student">
             <img id="student_pic" src="/images/student_profession.png" alt="student">
@@ -75,7 +79,7 @@
         <div class="inner" id="teacher">
             <img id="teacher_pic" src="/images/teacher_profession.png" alt="teacher">
             <button type="button" class="login" onclick="redirectTo('teacher_login')">Teacher</button>
-        </div>
+        </div> 
     </div>
 
     <script>
