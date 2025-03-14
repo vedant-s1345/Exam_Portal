@@ -206,11 +206,14 @@ app.post("/teacher/:teacherId/manageClassroom/:classroomId/createtest/uploadQues
 
     // Insert each question into the database
     const insertQuery = `
-        INSERT INTO questions (examId, question_text, optionA, optionB, optionC, optionD, correct_answer)
+        INSERT INTO questions (questionId,examId, question_text, optionA, optionB, optionC, optionD, correct_answer)
         VALUES ?
     `;
 
+    let questionId = 1;
+
     const values = data.map(row => [
+        questionId++,
         examId,
         row.question_text,
         row.optionA,
@@ -238,7 +241,6 @@ app.post("/teacher/:teacherId/manageClassroom/:classroomId/view_assigned_exams",
     connection.query(all_exams,[teacherId,classroomId],(err,result_exams)=>{
         if(err) throw err;
         res.render("view_assigned_exams",{exams : result_exams,teacherId});
-        console.log(result_exams);
     })
 });
 
