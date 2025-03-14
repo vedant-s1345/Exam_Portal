@@ -8,6 +8,9 @@
 <body>
     <h1>Classroom = <%= classroomId %></h1>
     <h2>Teacher = <%= teacherId %></h2>
+    <form method="post" action="/teacher/<%= teacherId %>/manageClassroom/<%= classroomId %>/view_assigned_exams">
+        <button type="submit">View Assigned Exams</button>
+    </form>
     <form method="post" action="/teacher/<%= teacherId %>/manageClassroom/<%= classroomId %>/deleteclassroom">
         <button type="submit">DELETE CLASSROOM</button>
     </form>
@@ -19,6 +22,11 @@
             <tr>
                 <th>Student ID</th>
                 <th>Student Name</th>
+                <th>
+                    <form method="post" action="/teacher/<%= teacherId %>/manageClassroom/<%= classroomId %>/createtest">
+                        <button type="submit">CREATE TEST</button>
+                    </form>
+                </th>
             </tr>
             <% students.forEach(student => { %>
                 <tr>

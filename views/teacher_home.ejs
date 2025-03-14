@@ -16,7 +16,7 @@
         <div>
             <% classrooms.forEach((classroom, index) => { %>
                 <form method="get" action="/teacher/<%= teacher.teacherId %>/manageClassroom/<%= classroom.classroomId %>/viewstudents">
-                    <button type="submit" id="btn_<%= index %>">Classroom <%= classroom.classroomId %></button>
+                    <button type="submit">Classroom <%= classroom.classroomId %></button>
                 </form>
             <% }); %>
         </div>

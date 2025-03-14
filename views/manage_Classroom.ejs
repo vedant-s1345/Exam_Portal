@@ -21,11 +21,6 @@
                 <th><%= teacher.teacherId %></th>
                 <th><%= classroom.classroomId %></th>
                 <th>
-                    <form method="post" action="/teacher/<%= teacher.teacherId %>/manageClassroom/<%= classroom.classroomId %>/createtest">
-                        <button type="submit">CREATE TEST</button>
-                    </form>
-                </th>
-                <th>
                     <form method="post" action="/teacher/<%= teacher.teacherId %>/manageClassroom/<%= classroom.classroomId %>/viewstudents">
                         <button type="submit">VIEW STUDENTS</button>
                     </form>

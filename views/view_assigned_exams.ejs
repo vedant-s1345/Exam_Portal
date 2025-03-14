@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Assigned Exams</h1>
+    <table border="1">
+        <tr>
+            <th>Exam ID</th>
+            <th>Subject</th>
+            <th>Number of questions</th>
+            <th>Marks</th>
+            <th>Duration</th>
+            <th>Status</th>
+        </tr>
+        <% for (exam of exams) {%>
+            <tr>
+                <th><%= exam.examId %></th>
+                <th><%= exam.subject %></th>
+                <th><%= exam.number_of_questions %></th>
+                <th><%= exam.marks %></th>
+                <th><%= exam.duration %></th>
+                <th><%= exam.status_of_exam %></th>
+            </tr>
+        <% } %>
+    </table> 
+    <form method="get" action="/teacher/<%= teacherId %>">
+        <button type="submit">Back to Teacher Home</button>
+    </form>
+</body>
+</html>

@@ -177,6 +177,17 @@ app.post("/teacher/:teacherId/manageClassroom/:classroomId/createtest/addtest",(
     })
 });
 
+//view assigned exams
+app.post("/teacher/:teacherId/manageClassroom/:classroomId/view_assigned_exams",(req,res)=>{
+    let {teacherId,classroomId} = req.params;
+    let all_exams = `SELECT * FROM exam WHERE teacherId = ? AND classroomId = ?`;
+    connection.query(all_exams,[teacherId,classroomId],(err,result_exams)=>{
+        if(err) throw err;
+        res.render("view_assigned_exams",{exams : result_exams,teacherId});
+        console.log(result_exams);
+    })
+})
+
 //creating new classroom
 app.post("/teacher/:teacherId/manageClassroom/createClassroom",(req,res)=>{
     const {teacherId} =req.params;
