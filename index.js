@@ -170,7 +170,6 @@ app.post("/teacher/:teacherId/manageClassroom/:classroomId/createtest/addtest",(
     connection.query(insert_exam, [examId,teacherId,classroomId,subject,number_of_questions,marks,duration,status],(err,result_insertion)=>{
         if(err) throw err;
         const {teacherId} = req.params;
-        console.log(teacherId);
         res.redirect(`/teacher/${teacherId}/manageClassroom/${classroomId}/createtest/uploadQuestions?examId=${examId}`);
     })
 });
@@ -369,15 +368,15 @@ app.post("/teacher/:teacherId/manageClassroom/:classroomId/deleteclassroom",(req
     let delete_query = `DELETE FROM manageclassroom WHERE classroomId = ? AND teacherId = ?`;
     connection.query(delete_query,[classroomId,teacherId],(err,result_deleted)=>{
         if (err) throw err;
-        let delete_classroom_students = `DELETE FROM classroom WHERE classroomId = ?`;
-        connection.query(delete_classroom_students,[classroomId],(err,result_all_deleted)=>{
-            if (err) throw err;
-            res.redirect(`/teacher/${teacherId}/manageClassroom`);
-        })
+        res.redirect(`/teacher/${teacherId}/manageClassroom`);
     })
-})
+});
 
 
 app.listen('3000',()=>{
     console.log("Server is running");
 });
+
+app.get("/",(req,res)=>{
+    res.render("profession");
+})
