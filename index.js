@@ -46,15 +46,38 @@ app.post("/student_login",(req,res)=>{
 app.get("/student/:studentId", (req, res) => {
     const { studentId } = req.params;
     let get_student = `SELECT * FROM student WHERE studentId = ?`;
+    let get_examId = `SELECT DISTINCT examId FROM ongoing_exam WHERE studentId = ?`;
+    let get_exam_details = `SELECT examId, teacherId, classroomId, subject FROM exam WHERE examId = ?`;
+
     connection.query(get_student, [studentId], (err, result) => {
         if (err) throw err;
         if (result.length > 0) {
-            res.render("student_home", { student: result[0] });
+            connection.query(get_examId, [studentId], (err, result_examIds) => {
+                if (err) throw err;
+
+                let exam_details_promises = result_examIds.map(exam => {
+                    return new Promise((resolve, reject) => {
+                        connection.query(get_exam_details, exam.examId, (err, result_exam_details) => {
+                            if (err) return reject(err);
+                            resolve(result_exam_details[0]);
+                        });
+                    });
+                });
+                Promise.all(exam_details_promises)
+                    .then(exam_details => {
+                        res.render("student_home", { student: result[0], exams: exam_details });
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        res.render("student_home", { student: result[0], exams: [] });
+                    });
+            });
         } else {
-            res.send("Student not found");
+            res.redirect(`/`);
         }
     });
 });
+
 
 //Student signup page
 app.get("/student_signup",(req,res)=>{
@@ -93,7 +116,7 @@ app.post("/teacher_login",(req,res)=>{
                 res.render("teacher_login",{ message: "Invalid Username or Password" });
             }
         } else {
-            res.render("teacher_login",{ message: "No such student found" });
+            res.render("teacher_login",{ message: "No such teacher found" });
         }
     })
 });
@@ -163,7 +186,7 @@ app.post("/teacher/:teacherId/manageClassroom/:classroomId/createtest",(req,res)
     })
 });
 
-//creating test
+//creating test by teacher
 app.post("/teacher/:teacherId/manageClassroom/:classroomId/createtest/addtest",(req,res)=>{
     let {examId,teacherId,classroomId,subject,number_of_questions,marks,duration,status} = req.body;
     let insert_exam = `INSERT INTO exam VALUE(?,?,?,?,?,?,?,?)`;
@@ -174,10 +197,10 @@ app.post("/teacher/:teacherId/manageClassroom/:classroomId/createtest/addtest",(
     })
 });
 
-//upload a test
+//upload a test by teacher 
 app.get("/teacher/:teacherId/manageClassroom/:classroomId/createtest/uploadQuestions", (req, res) => {
     const { teacherId, classroomId } = req.params;
-    const { examId } = req.query; // Get examId from query parameters
+    const { examId } = req.query; 
     if (!examId) {
         return res.status(400).send("Exam ID is required.");
     }
@@ -188,13 +211,11 @@ app.get("/teacher/:teacherId/manageClassroom/:classroomId/createtest/uploadQuest
 app.post("/teacher/:teacherId/manageClassroom/:classroomId/createtest/uploadQuestions", upload.single("file"), (req, res) => {
     const { teacherId, classroomId } = req.params;
     const { examId } = req.body;
-    const filePath = req.file.path; // Get the uploaded file path
+    const filePath = req.file.path;
 
     if (!examId) {
         return res.status(400).send("Exam ID is required.");
     }
-
-    // Read Excel file
     const workbook = xlsx.readFile(filePath);
     const sheetName = workbook.SheetNames[0];
     const data = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]);
@@ -202,8 +223,6 @@ app.post("/teacher/:teacherId/manageClassroom/:classroomId/createtest/uploadQues
     if (!data.length) {
         return res.status(400).send("No questions found in the file.");
     }
-
-    // Insert each question into the database
     const insertQuery = `
         INSERT INTO questions (questionId,examId, question_text, optionA, optionB, optionC, optionD, correct_answer)
         VALUES ?
@@ -233,7 +252,7 @@ app.post("/teacher/:teacherId/manageClassroom/:classroomId/createtest/uploadQues
 });
 
 
-//view assigned exams
+//view assigned exams by teacher
 app.post("/teacher/:teacherId/manageClassroom/:classroomId/view_assigned_exams",(req,res)=>{
     let {teacherId,classroomId} = req.params;
     let all_exams = `SELECT * FROM exam WHERE teacherId = ? AND classroomId = ?`;
@@ -243,7 +262,7 @@ app.post("/teacher/:teacherId/manageClassroom/:classroomId/view_assigned_exams",
     })
 });
 
-//creating new classroom
+//creating new classroom by teacher
 app.post("/teacher/:teacherId/manageClassroom/createClassroom",(req,res)=>{
     const {teacherId} =req.params;
     res.render("createClassroom",{teacherId : teacherId});
@@ -280,7 +299,7 @@ app.get("/teacher/:teacherId/manageClassroom/createClassroom/addstudent/:classro
     })
 });
 
-//adding a student to a classroom
+//adding a student to a classroom by teacher
 app.post("/teacher/:teacherId/manageClassroom/:classroomId/addstudent/:studentId",(req,res)=>{
     const {teacherId , classroomId,studentId} = req.params;
     let insert_student = `INSERT INTO classroom VALUE(?,?)`;
@@ -290,7 +309,7 @@ app.post("/teacher/:teacherId/manageClassroom/:classroomId/addstudent/:studentId
     })
 });
 
-//Classrooom creation done
+//Classrooom creation done by teacher
 app.post("/teacher/:teacherId/manageClassroom/createClassroom/addstudentstoclass",(req,res)=>{
     const {teacherId} = req.params;
     res.redirect(`/teacher/${teacherId}`);
@@ -314,7 +333,7 @@ app.post("/teacher_signup",(req,res)=>{
     }
 });
 
-//View Classroom
+//View Classroom by teacher
 app.post("/teacher/:teacherId/manageClassroom/:classroomId/viewstudents", (req, res) => {
     const { teacherId, classroomId } = req.params;
     let get_students_in_class = `SELECT studentId FROM classroom WHERE classroomId = ?`;
@@ -335,7 +354,7 @@ app.post("/teacher/:teacherId/manageClassroom/:classroomId/viewstudents", (req, 
     });
 });
 
-//remove student from classroom
+//remove student from classroom by teacher
 app.post("/teacher/:teacherId/manageClassroom/:classroomId/viewstudents/:studentId/remove", (req, res) => {
     const { teacherId, classroomId, studentId } = req.params;
     let remove_student_query = `DELETE FROM classroom WHERE classroomId = ? AND studentId = ?`;
@@ -362,7 +381,7 @@ app.get("/teacher/:teacherId/manageClassroom/:classroomId/viewstudents", (req, r
     });
 });
 
-//delete classroom
+//delete classroom by teacher
 app.post("/teacher/:teacherId/manageClassroom/:classroomId/deleteclassroom",(req,res)=>{
     const {teacherId, classroomId} = req.params;
     let delete_query = `DELETE FROM manageclassroom WHERE classroomId = ? AND teacherId = ?`;

@@ -12,7 +12,12 @@
     <div>
         <h1>You are assigned with following tests : </h1>
         <div>
-            
+            <% exams.forEach((exam,index)=>{%>
+                <h4>Exam : <%= exam.subject %></h4>
+                <h4>Teacher : <%= exam.teacherId %></h4>
+                <h4>Classroom : <%= exam.classroomId %></h4>
+                <button type="submit">Give Exam</button>
+            <% }) %>
         </div>
     </div>
 
