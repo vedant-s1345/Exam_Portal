@@ -7,6 +7,7 @@
 </head>
 <body>
     <h1>Exam: <%= exam.subject %></h1>
+    
     <div class="timer">
         <span id="hours">00</span>:<span id="minutes">00</span>:<span id="seconds">00</span>
     </div>
@@ -21,11 +22,16 @@
         <button id="next-button">Next</button>
     </div>
 
-    <button id="submit-button">Submit</button>
+
+        <input type="hidden" name="answers" id="answers-input">
+        <button type="submit" id="submit-button">Submit</button>
 
     <script>
-        let duration = "<%= exam.duration %>";
-        let questions = JSON.parse('<%- JSON.stringify(questions) %>');
+        let duration = "<%= exam.duration %>"; 
+        let questions = JSON.parse('<%- JSON.stringify(questions) %>'); 
+        let studentId = "<%= studentId %>";
+        let examId = "<%= examId %>";
+
         let index = 0;
         let userAnswers = new Array(questions.length).fill(null);
 
@@ -49,6 +55,7 @@
                 totalSeconds--;
             } else {
                 clearInterval(timerInterval);
+                document.getElementById('submit-button').click(); // Auto-submit on timeout
             }
         }
 
@@ -56,7 +63,7 @@
         updateTimer();
 
         function updateQuestion() {
-            document.getElementById('question-number').textContent = questions[index].questionId;
+            document.getElementById('question-number').textContent = index + 1; // 1-based index
             document.getElementById('question-text').textContent = questions[index].question_text;
 
             document.getElementById('options').innerHTML = `
@@ -91,6 +98,8 @@
         });
 
         document.getElementById('submit-button').addEventListener('click', function() {
+            document.getElementById('answers-input').value = JSON.stringify(userAnswers);
+
             let correctAnswers = questions.map(q => q.correct_answer);
             let score = 0;
 
@@ -103,7 +112,16 @@
             let result = `Your Score: ${score} / ${questions.length}`;
             alert(result);
 
-            
+            fetch(`/student/${studentId}/${examId}/submitexam`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ score: score, answers: userAnswers })
+            })
+            .then(response => response.json())
+            .then(data => console.log(data))
+            .catch(error => console.error("Error:", error));
         });
 
         updateQuestion();

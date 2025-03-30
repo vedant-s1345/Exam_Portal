@@ -11,6 +11,8 @@ app.use(express.urlencoded({extended:true}));
 app.set("view engine","ejs");
 app.set("views",path.join(__dirname,"/views"));
 app.use(express.static('public'));
+app.use(express.json());
+
 
 const connection = mysql.createConnection({
     host : 'localhost',
@@ -44,10 +46,11 @@ app.post("/student_login",(req,res)=>{
 });
 
 //student home page
+//student home page
 app.get("/student/:studentId", (req, res) => {
     const { studentId } = req.params;
     let get_student = `SELECT * FROM student WHERE studentId = ?`;
-    let get_examId = `SELECT DISTINCT examId FROM ongoing_exam WHERE studentId = ?`;
+    let get_examId = `SELECT DISTINCT examId FROM ongoing_exam WHERE studentId = ? AND status = "Not Attempted"`;
     let get_exam_details = `SELECT examId, teacherId, classroomId, subject FROM exam WHERE examId = ?`;
 
     connection.query(get_student, [studentId], (err, result) => {
@@ -64,6 +67,7 @@ app.get("/student/:studentId", (req, res) => {
                         });
                     });
                 });
+
                 Promise.all(exam_details_promises)
                     .then(exam_details => {
                         res.render("student_home", { student: result[0], exams: exam_details });
@@ -78,6 +82,7 @@ app.get("/student/:studentId", (req, res) => {
         }
     });
 });
+
 
 //Student click on give exam button to go to guidelines page
 app.post("/student/:studentId/:examId/giveexam",(req,res)=>{
@@ -106,6 +111,24 @@ app.post("/student/:studentId/:examId/startexam",(req,res)=>{
             })
         })
     })
+});
+
+app.post("/student/:studentId/:examId/submitexam", (req, res) => {
+    const { studentId, examId } = req.params;
+    const { score } = req.body;
+
+    console.log(score);
+    let update_score_query = `UPDATE ongoing_exam SET result = ? , status = "completed" WHERE studentId = ? AND examId = ?`;
+    let insert_result = `INSERT INTO exam_result(examId,studentId,result) VALUE(?,?,?)`;
+
+    connection.query(update_score_query, [score, studentId, examId], (err, result) => {
+        if (err) {
+            console.error(err);
+        }
+        connection.query(insert_result,[examId,studentId,score],(err,result_inserted)=>{
+            res.redirect(`/student/${studentId}`);
+        })
+    });
 });
 
 
