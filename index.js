@@ -4,6 +4,7 @@ const path = require("path");
 const mysql = require('mysql2');
 const multer = require('multer');
 const xlsx = require('xlsx');
+const { get } = require('http');
 const upload = multer({ dest: "uploads/" });
 
 app.use(express.urlencoded({extended:true}));
@@ -77,6 +78,37 @@ app.get("/student/:studentId", (req, res) => {
         }
     });
 });
+
+//Student click on give exam button to go to guidelines page
+app.post("/student/:studentId/:examId/giveexam",(req,res)=>{
+    const {studentId, examId} = req.params;
+    let get_exam = `SELECT * FROM exam WHERE examId = ?`;
+    connection.query(get_exam,[examId],(err,result_exam)=>{
+        if (err) throw err;
+        exam = result_exam[0];
+        res.render("guidelines",{exam,studentId});
+    })
+});
+
+//students click on start exam button to go on exam page
+app.post("/student/:studentId/:examId/startexam",(req,res)=>{
+    const {studentId,examId} = req.params;
+    let get_exam_details = `SELECT * FROM exam WHERE examId = ?`;
+    let update_ongoing_exam = `UPDATE ongoing_exam SET status = "not completed" WHERE studentId = ? AND examId = ?`;
+    let get_questions = `SELECT * FROM questions WHERE examId = ?`;
+    connection.query(get_questions,[examId],(err,result_questions)=>{
+        if(err) throw err;
+        connection.query(update_ongoing_exam,[studentId,examId],(err,result_updated)=>{
+            if (err) throw err;
+            connection.query(get_exam_details,[examId],(err,result_exam_details)=>{
+                exam = result_exam_details[0];
+                res.render("exampage",{questions : result_questions,exam,studentId,examId});
+            })
+        })
+    })
+});
+
+
 
 
 //Student signup page

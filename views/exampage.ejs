@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam</title>
+</head>
+<body>
+    <h1>Exam: <%= exam.subject %></h1>
+    <div class="timer">
+        <span id="hours">00</span>:<span id="minutes">00</span>:<span id="seconds">00</span>
+    </div>
+
+    <div id="question-container">
+        <h2>Question <span id="question-number"></span> of <%= questions.length %></h2>
+        <p id="question-text"></p>
+
+        <div id="options"></div>
+
+        <button id="prev-button" disabled>Previous</button>
+        <button id="next-button">Next</button>
+    </div>
+
+    <button id="submit-button">Submit</button>
+
+    <script>
+        let duration = "<%= exam.duration %>";
+        let questions = JSON.parse('<%- JSON.stringify(questions) %>');
+        let index = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+
+        function convertToSeconds(duration) {
+            const [hours, minutes, seconds] = duration.split(':').map(Number);
+            return hours * 3600 + minutes * 60 + seconds;
+        }
+
+        let totalSeconds = convertToSeconds(duration);
+
+        function updateTimer() {
+            let hours = Math.floor(totalSeconds / 3600);
+            let minutes = Math.floor((totalSeconds % 3600) / 60);
+            let seconds = totalSeconds % 60;
+
+            document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+            document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+            document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+
+            if (totalSeconds > 0) {
+                totalSeconds--;
+            } else {
+                clearInterval(timerInterval);
+            }
+        }
+
+        let timerInterval = setInterval(updateTimer, 1000);
+        updateTimer();
+
+        function updateQuestion() {
+            document.getElementById('question-number').textContent = questions[index].questionId;
+            document.getElementById('question-text').textContent = questions[index].question_text;
+
+            document.getElementById('options').innerHTML = `
+                <input type="radio" name="option" value="A" ${userAnswers[index] === 'A' ? 'checked' : ''}> ${questions[index].optionA} <br>
+                <input type="radio" name="option" value="B" ${userAnswers[index] === 'B' ? 'checked' : ''}> ${questions[index].optionB} <br>
+                <input type="radio" name="option" value="C" ${userAnswers[index] === 'C' ? 'checked' : ''}> ${questions[index].optionC} <br>
+                <input type="radio" name="option" value="D" ${userAnswers[index] === 'D' ? 'checked' : ''}> ${questions[index].optionD} <br>
+            `;
+
+            document.querySelectorAll('input[name="option"]').forEach(option => {
+                option.addEventListener('change', function() {
+                    userAnswers[index] = this.value;
+                });
+            });
+
+            document.getElementById('prev-button').disabled = (index === 0);
+            document.getElementById('next-button').disabled = (index === questions.length - 1);
+        }
+
+        document.getElementById('next-button').addEventListener('click', function() {
+            if (index < questions.length - 1) {
+                index++;
+                updateQuestion();
+            }
+        });
+
+        document.getElementById('prev-button').addEventListener('click', function() {
+            if (index > 0) {
+                index--;
+                updateQuestion();
+            }
+        });
+
+        document.getElementById('submit-button').addEventListener('click', function() {
+            let correctAnswers = questions.map(q => q.correct_answer);
+            let score = 0;
+
+            for (let i = 0; i < questions.length; i++) {
+                if (userAnswers[i] === correctAnswers[i]) {
+                    score++;
+                }
+            }
+
+            let result = `Your Score: ${score} / ${questions.length}`;
+            alert(result);
+
+            
+        });
+
+        updateQuestion();
+    </script>
+</body>
+</html>

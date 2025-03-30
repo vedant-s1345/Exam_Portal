@@ -6,14 +6,19 @@
     <title>Document</title>
 </head>
 <body>
-    <h1>Student = <%= username %></h1>
+    <h3>Student : <%= studentId %></h3>
+    <h3>Exam</h3>
+    <h3>Id = <%= exam.examId %></h3>
+    <h3>Subject = <%= exam.subject %></h3>
+    <h3>Number of Questions = <%= exam.number_of_questions %></h3>
+    <h3>Marks = <%= exam.marks %></h3>
+    <h3>Duration = <%= exam.duration %></h3>
     <input type="checkbox" id="aggrement" onchange="conditions_accepted()" name="aggreement">
     <label for="aggrement">Terms and Conditions</label>
-    <button type="button" id="starttestbutton" onclick="redirectTo('<%= username %>','exam1/exam')" disabled>Start Test</button>
+    <form method="post" action="/student/<%= studentId %>/<%= exam.examId %>/startexam">
+        <button type="submit" id="starttestbutton" disabled>Start Exam</button>
+    </form>
     <script>
-
-        const timerDuration = "<%= timerDuration %>";
-        sessionStorage.setItem('examTimer', timerDuration);
 
         function conditions_accepted(){
             const checkbox = document.getElementById('aggrement');
@@ -24,9 +29,8 @@
                 button.disabled = true;
             }
         }
-        function redirectTo(username,path){
-            window.location.href = `/student/${username}/${path}`;
-        }
+
+
     </script>
 </body>
 </html>
