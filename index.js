@@ -120,13 +120,18 @@ app.post("/student/:studentId/:examId/submitexam", (req, res) => {
     console.log(score);
     let update_score_query = `UPDATE ongoing_exam SET result = ? , status = "completed" WHERE studentId = ? AND examId = ?`;
     let insert_result = `INSERT INTO exam_result(examId,studentId,result) VALUE(?,?,?)`;
+    let delete_duplicate = `DELETE FROM exam_result WHERE result = "NULL" `;
 
     connection.query(update_score_query, [score, studentId, examId], (err, result) => {
         if (err) {
             console.error(err);
         }
         connection.query(insert_result,[examId,studentId,score],(err,result_inserted)=>{
-            res.redirect(`/student/${studentId}`);
+            if (err) throw err;
+            connection.query(delete_duplicate,(err,result_deleted)=>{
+                res.redirect(`/student/${studentId}`);
+            })
+            
         })
     });
 });

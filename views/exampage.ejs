@@ -22,10 +22,10 @@
         <button id="next-button">Next</button>
     </div>
 
-
+    <form method="post" action="/student/<%= studentId %>/<%= examId %>/submitexam">
         <input type="hidden" name="answers" id="answers-input">
         <button type="submit" id="submit-button">Submit</button>
-
+    </form>
     <script>
         let duration = "<%= exam.duration %>"; 
         let questions = JSON.parse('<%- JSON.stringify(questions) %>'); 
@@ -117,11 +117,28 @@
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify({ score: score, answers: userAnswers })
+                body: JSON.stringify({ score: score})
             })
             .then(response => response.json())
             .then(data => console.log(data))
             .catch(error => console.error("Error:", error));
+        });
+
+        // Detect tab switching
+        let tabSwitchCount = 0;
+        const maxTabSwitches = 3; // Limit before auto-submission
+
+        document.addEventListener("visibilitychange", function () {
+            if (document.hidden) {
+                tabSwitchCount++;
+
+                if (tabSwitchCount >= maxTabSwitches) {
+                    alert("You have switched tabs multiple times! Your exam will be auto-submitted.");
+                    document.getElementById('submit-button').click();
+                } else {
+                    alert("Warning! You are not allowed to switch tabs during the exam.");
+                }
+            }
         });
 
         updateQuestion();
