@@ -5,32 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
     <style>
+        body{
+            background-color:#F2EFE7;
+        }
         header{
-            background-color: rgba(44, 90, 205, 0.886);
-            height: 10vh;
+            background-color: #48A6A7;
+            height: 30px;
             color: white;
             text-align: center;
             margin-top: 0px;
-            font-size: 25px;
+            
         }
         #outer{
-            height: 450px;
+            height: 400px;
             width: 600px;
-            border: 2px solid black;
             text-align: center;
             margin:auto;
-            margin-top: 15vh;
-            background-color: rgba(82, 82, 231, 0.652);
+            margin-top: 170px;
+            background-color: #9ACBD0;
+            
             color: azure;
             border-radius: 50px;
-        }
-        #outer h1{
-            font-size: 50px;
-            font-weight: 900;
         }
         .inner{
             height: 300px;
             width:250px ;
+
             
             border-radius: 30px;
             display: inline-block;
@@ -41,12 +41,14 @@
         img{
             margin-top: 5px;
             border-radius: 30px;
+            height: 200px;
+            width: auto;
         }
         .login{
             width: 230px;
             font-size: 35px;
             border-radius: 20px;
-            box-shadow: 0 9px #999;
+            box-shadow: 0 7px #999;
             border: none;
             
 
@@ -56,12 +58,19 @@
             
         }
         .login:hover{
-            background-color: azure;
+            background-color: #3674B5;
+            color: white;
         }
         .login:active{
             transform: translateY(5px);
             box-shadow: 0 5px #666;
         }
+        a{
+            text-decoration: none;
+            color: black;
+        }
+
+
     </style>
 </head>
 <body>
@@ -72,12 +81,12 @@
             Login as
         </h1>
         <div class="inner" id="student">
-            <img id="student_pic" src="/images/student_profession.png" alt="student">
+            <img id="student_pic" src="/images/new_student.png" alt="student">
             <button type="button" class="login" onclick="redirectTo('student_login')">Student</button>
             
         </div>
         <div class="inner" id="teacher">
-            <img id="teacher_pic" src="/images/teacher_profession.png" alt="teacher">
+            <img id="teacher_pic" src="/images/new2_teacher.png" alt="teacher">
             <button type="button" class="login" onclick="redirectTo('teacher_login')">Teacher</button>
         </div> 
     </div>

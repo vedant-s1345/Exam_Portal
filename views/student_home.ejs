@@ -7,7 +7,9 @@
 </head>
 <body>
     <h1>Student = <%= student.username %></h1>
-    <button type="button" onclick="redirectTologin('/student_login')">logout</button>
+    <form method="post" action="/student/<%= student.studentId %>/logout">
+        <button type="submit">Logout</button>
+    </form>
 
     <div>
         <h1>You are assigned with following tests : </h1>

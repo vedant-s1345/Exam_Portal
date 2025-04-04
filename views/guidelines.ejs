@@ -4,16 +4,132 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
+    <style>
+      header{
+         height: 50px;
+         border-bottom: 2px solid black;
+         position: sticky;
+         top: 0;
+         text-align: center;
+         font-size: 40px;
+         background-color: #205781;
+         color: white;
+
+      }
+      #div1{
+         height: 300px;
+         width: 600px;
+         box-shadow: 5px 5px 6px gray;
+         text-align: centre;
+         margin: auto;
+         text-align:center ;
+         margin-top: 10px;
+         padding-top: 3px;
+         border-radius: 30px;
+         background-color: #9ACBD0;
+      }
+      #div2{
+   
+            height: 400px;
+            overflow: auto; /* Adds scrollbars when content overflows */
+            border: 3px solid #006A71;
+            width:900px;
+            position: sticky;
+            left: 300px;
+            margin-top: 10px;
+            padding-left: 7px;
+            padding-bottom: 20px;
+      }
+      h4{
+         text-align: center;
+      }
+      body{
+         background-color: #F2EFE7;
+      }
+      button:hover{
+    background-color: #008CBA;
+    color: white;
+}
+button:active{
+    transform: translateY(5px);
+    box-shadow: 0px 0px 8px rgb(45, 44, 44);
+}
+button{
+    border-radius: 10px;
+    background-color: white;
+    color:  #008CBA;
+    border: 2px solid  #008CBA;
+    font-size: 17px;
+    padding: 7px 32px;
+    transition-duration: 0.4s;
+    
+    
+}
+
+    </style>
 </head>
 <body>
-    <h3>Student : <%= studentId %></h3>
+   <header>Online Exam Portal</header>
+    <div id="div1"><h3>Student : <%= studentId %></h3>
     <h3>Exam</h3>
     <h3>Id = <%= exam.examId %></h3>
     <h3>Subject = <%= exam.subject %></h3>
     <h3>Number of Questions = <%= exam.number_of_questions %></h3>
     <h3>Marks = <%= exam.marks %></h3>
-    <h3>Duration = <%= exam.duration %></h3>
-    <input type="checkbox" id="aggrement" onchange="conditions_accepted()" name="aggreement">
+    <h3>Duration = <%= exam.duration %></h3></div>
+
+    <div id="div2">
+
+<h4> Guidelines for Online Exam Portal</h4>
+
+<p>1. Login Credentials  
+   - Students must use their registered username and password to access the exam portal.  
+   - Sharing login details with others is strictly prohibited.</p>
+
+<p>2. System Requirements
+   - Ensure a stable internet connection throughout the exam.  
+   - Use a compatible browser (Google Chrome, Mozilla Firefox, etc.).  
+   - Enable webcam and microphone if required for proctoring.  </p>
+
+<p>3. Exam Environment 
+   - Sit in a quiet, well-lit room free from disturbances.  
+   - Do not use external materials unless allowed by exam instructions.  
+   - Avoid switching between screens or opening new browser tabs. </p> 
+
+<p>. Exam Rules
+   - Do not communicate with others during the exam.  
+   - Do not attempt to copy, take screenshots, or record the exam content.  
+   - Follow time limits strictly; the exam will auto-submit when the time ends.  </p>4
+
+<p>5. Technical Issues 
+   - In case of internet failure or technical glitches, report the issue immediately to the support team.  
+   - No extra time will be given unless approved by the exam authorities.  </p>
+
+---
+
+<h4> Terms & Conditions for Students</h4>
+
+<p>1. Integrity & Fair Play
+   - Students must attempt the exam honestly, without cheating or unauthorized assistance.  
+   - Any detected malpractice may result in exam disqualification or disciplinary action.  </p>
+
+<p>2. Privacy & Data Usage  
+   - The portal may record webcam, audio, and screen activity for monitoring purposes.  
+   - Personal data will be kept confidential and used only for exam administration. </p> 
+
+<p>3. Liability  
+   - The institution is not responsible for any loss of progress due to internet failure, device malfunction, or power outage.  
+   - Students must ensure their devices meet technical requirements before the exam. </p> 
+
+<p>4. Exam Termination  
+   - The exam may be automatically terminated in cases of multiple rule violations.  
+   - If disqualified, reattempts are subject to institutional policies.</p>  
+
+<p>5. Acceptance of Terms
+   - By starting the exam, students agree to abide by these terms and conditions.  </p>
+
+
+    <br><br><input type="checkbox" id="aggrement" onchange="conditions_accepted()" name="aggreement">
     <label for="aggrement">Terms and Conditions</label>
     <form method="post" action="/student/<%= studentId %>/<%= exam.examId %>/startexam">
         <button type="submit" id="starttestbutton" disabled>Start Exam</button>
@@ -32,5 +148,7 @@
 
 
     </script>
+    </DIV>
+
 </body>
 </html>

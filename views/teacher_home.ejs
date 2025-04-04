@@ -7,7 +7,9 @@
 </head>
 <body>
     <h1>Teacher Name = <%= teacher.username %></h1>
-    <button type="button" onclick="redirectTologout('/teacher_login')">Logout</button>
+    <form method="post" action="/teacher/<%= teacher.teacherId %>/logout">
+        <button type="submit">Logout</button>
+    </form>
     <form method="post" action="/teacher/<%= teacher.teacherId %>/manageClassroom">
         <button type="submit">Manage Classrooms</button>
     </form>

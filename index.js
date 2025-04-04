@@ -29,12 +29,15 @@ app.get("/student_login",(req,res)=>{
 app.post("/student_login",(req,res)=>{
     const {username,password} = req.body;
     let q=`SELECT * FROM Student WHERE username = ?`;
+    let update_status = `UPDATE student SET status = 'ACTIVE' WHERE username = ?`;
     connection.query(q,[username] , (err, result)=>{
         if (err) throw err;
         if (result.length > 0) {
             const student = result[0];
-            if(password == student.password){
-                res.redirect(`/student/${student.studentId}`);
+            if(password == student.password && student.status == "INACTIVE"){
+                connection.query(update_status,[username],(err,update)=>{
+                    res.redirect(`/student/${student.studentId}`);
+                })
             }
             else{
                 res.render("student_login",{ message: "Invalid Username or Password" });
@@ -45,7 +48,16 @@ app.post("/student_login",(req,res)=>{
     })
 });
 
-//student home page
+//student logout
+app.post("/student/:studentId/logout",(req,res)=>{
+    let {studentId} = req.params;
+    let update_status = `UPDATE student SET status = "INACTIVE" WHERE studentId = ?`;
+    connection.query(update_status,[studentId],(err,update)=>{
+        if (err) throw err;
+        res.redirect(`/student_login`);
+    })
+})
+
 //student home page
 app.get("/student/:studentId", (req, res) => {
     const { studentId } = req.params;
@@ -165,12 +177,16 @@ app.get("/teacher_login",(req,res)=>{
 app.post("/teacher_login",(req,res)=>{
     const {username,password} = req.body;
     let q=`SELECT * FROM Teacher WHERE username = ?`;
+    let update_status = `UPDATE teacher SET status = 'ACTIVE' WHERE username = ?`;
     connection.query(q,[username] , (err, result)=>{
         if (err) throw err;
         if (result.length > 0) {
             const teacher = result[0];
-            if(password == teacher.password){
-                res.redirect(`/teacher/${teacher.teacherId}`);
+            if(password == teacher.password && teacher.status == "INACTIVE"){
+                connection.query(update_status,[username],(err,update)=>{
+                    if (err) throw err;
+                    res.redirect(`/teacher/${teacher.teacherId}`);
+                })
             }
             else{
                 res.render("teacher_login",{ message: "Invalid Username or Password" });
@@ -460,6 +476,16 @@ app.post("/teacher/:teacherId/manageClassroom/:classroomId/deleteclassroom",(req
         res.redirect(`/teacher/${teacherId}/manageClassroom`);
     })
 });
+
+//teacher logout
+app.post("/teacher/:teacherId/logout",(req,res)=>{
+    let {teacherId} = req.params;
+    let update_status = `UPDATE teacher SET status = "INACTIVE" WHERE teacherId = ?`;
+    connection.query(update_status,[teacherId],(err,update)=>{
+        if (err) throw err;
+        res.redirect(`/teacher_login`);
+    })
+})
 
 
 app.listen('3000',()=>{
