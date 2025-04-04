@@ -5,27 +5,84 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Exam</title>
 </head>
+<style>
+    body{
+        background-color: #89CFF0;
+    }
+    .content{
+        margin : 1rem;
+        padding: 1rem;
+    }
+    #exam-subject{
+        font-size: 3rem;
+    }
+    .timer{
+        padding: 1rem;
+    }
+    #hours, #minutes, #seconds, .dots{
+        font-size:3rem;
+    }
+    #question-container{
+        padding: 1rem;
+        
+        border: 2px solid black;
+        border-radius: 10px;
+    }
+    #prev-button, #next-button, #submit-button{
+        font-size: 1rem;
+        padding: 0.5rem 1rem;
+        margin: 15px;
+        border-radius: 5px;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    #prev-button:hover, #next-button:hover, #submit-button:hover {
+        background-color: #007bff;
+        color: white;
+    }
+    button :hover{
+        background-color: aqua;
+    }
+    #question-text{
+        font-size: 1.5rem;
+    }
+    #options{
+        font-size: 1.3rem;
+    }
+    #options input {
+        margin-bottom: 10px; 
+    }
+    #options label {
+        display: inline-block;
+        margin-left: 5px;
+        font-size: 1rem;
+        cursor: pointer;
+    }
+</style>
 <body>
-    <h1>Exam: <%= exam.subject %></h1>
-    
-    <div class="timer">
-        <span id="hours">00</span>:<span id="minutes">00</span>:<span id="seconds">00</span>
+    <div class="content">
+        <center><h1 id="exam-subject">Exam: <%= exam.subject %></h1></center>
+        
+        <div class="timer">
+            <center><span id="hours">00</span><span class="dots">:</span><span id="minutes">00</span><span class="dots">:</span><span id="seconds">00</span></center>
+        </div>
+
+        <div id="question-container">
+            <h2>Question <span id="question-number"></span> of <%= questions.length %></h2>
+            <p id="question-text"></p>
+
+            <div id="options"></div>
+
+            <button id="prev-button" disabled>Previous</button>
+            <button id="next-button">Next</button>
+        </div>
+
+        <form method="post" action="/student/<%= studentId %>/<%= examId %>/submitexam">
+            <input type="hidden" name="answers" id="answers-input">
+            <button type="submit" id="submit-button">Submit</button>
+        </form>
     </div>
-
-    <div id="question-container">
-        <h2>Question <span id="question-number"></span> of <%= questions.length %></h2>
-        <p id="question-text"></p>
-
-        <div id="options"></div>
-
-        <button id="prev-button" disabled>Previous</button>
-        <button id="next-button">Next</button>
-    </div>
-
-    <form method="post" action="/student/<%= studentId %>/<%= examId %>/submitexam">
-        <input type="hidden" name="answers" id="answers-input">
-        <button type="submit" id="submit-button">Submit</button>
-    </form>
     <script>
         let duration = "<%= exam.duration %>"; 
         let questions = JSON.parse('<%- JSON.stringify(questions) %>'); 
@@ -124,9 +181,8 @@
             .catch(error => console.error("Error:", error));
         });
 
-        // Detect tab switching
         let tabSwitchCount = 0;
-        const maxTabSwitches = 3; // Limit before auto-submission
+        const maxTabSwitches = 3; 
 
         document.addEventListener("visibilitychange", function () {
             if (document.hidden) {

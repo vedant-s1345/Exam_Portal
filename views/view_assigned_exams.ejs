@@ -15,6 +15,7 @@
             <th>Marks</th>
             <th>Duration</th>
             <th>Status</th>
+            <th>Result</th>
         </tr>
         <% for (exam of exams) {%>
             <tr>
@@ -24,6 +25,11 @@
                 <th><%= exam.marks %></th>
                 <th><%= exam.duration %></th>
                 <th><%= exam.status_of_exam %></th>
+                <th>
+                    <form method="post" action="/teacher/<%= teacherId %>/manageClassroom/<%= classroomId %>/<%= exam.examId %>/viewResult">
+                        <button type="submit">View Result</button>
+                    </form>
+                </th>
             </tr>
         <% } %>
     </table> 

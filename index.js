@@ -318,9 +318,19 @@ app.post("/teacher/:teacherId/manageClassroom/:classroomId/view_assigned_exams",
     let all_exams = `SELECT * FROM exam WHERE teacherId = ? AND classroomId = ?`;
     connection.query(all_exams,[teacherId,classroomId],(err,result_exams)=>{
         if(err) throw err;
-        res.render("view_assigned_exams",{exams : result_exams,teacherId});
+        res.render("view_assigned_exams",{exams : result_exams,teacherId,classroomId,teacherId});
     })
 });
+
+//view result
+app.post("/teacher/:teacherId/manageClassroom/:classroomId/:examId/viewResult",(req,res)=>{
+    let {teacherId, classroomId, examId} = req.params;
+    let get_result = `SELECT * from exam_result WHERE examId = ?`;
+    connection.query(get_result,[examId],(err,results)=>{
+        if(err) throw err;
+        res.render("view_result",{results});
+    })
+})
 
 //creating new classroom by teacher
 app.post("/teacher/:teacherId/manageClassroom/createClassroom",(req,res)=>{
