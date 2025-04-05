@@ -132,7 +132,9 @@
 </head>
 <body>
     <header><div id="top_name">student = <%= student.studentId %></div>
-    <div id="head_logout"><button id="but" type="button" onclick="redirectTologin('/student_login')">logout</button></div></header>
+        <form method="post" action="/student/<%= student.studentId %>/logout">
+            <div id="head_logout"><button id="but" type="submit">logout</button></div></header>
+        </form>
 <div id="outer">
     <div id="inner1">
        <h2>Home</h2>
