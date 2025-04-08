@@ -1,32 +1,119 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create an Exam</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #e6f0ff, #f9fcff, #d6eaff);
+      background-size: 200% 200%;
+      animation: gradientShift 10s ease infinite;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .form-container {
+      background: #ffffffee;
+      padding: 1.5rem 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 85, 170, 0.15);
+      max-width: 420px;
+      width: 100%;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 1rem;
+      font-size: 1.4rem;
+      color: #004080;
+    }
+
+    label {
+      display: block;
+      margin-top: 0.7rem;
+      font-size: 0.9rem;
+      color: #003366;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 0.4rem;
+      margin-top: 0.2rem;
+      border: 1px solid #b0c4de;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      box-sizing: border-box;
+      background-color: #f0f8ff;
+    }
+
+    button {
+      margin-top: 1.2rem;
+      width: 100%;
+      padding: 0.6rem;
+      background-color: #3399ff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #267ac3;
+    }
+
+    @media (max-width: 500px) {
+      .form-container {
+        padding: 1rem;
+      }
+    }
+  </style>
 </head>
 <body>
+
+  <div class="form-container">
     <h1>Create an Exam</h1>
     <form method="post" action="/teacher/<%= teacher.teacherId %>/manageClassroom/<%= classroomId %>/createtest/addtest">
-        <label for="examId">Exam ID : </label>
-        <input type="text" name="examId" required><br>
-        <label for="teacherId">Teacher Id : </label>
-        <input type="text" name="teacherId" required"><br>
-        <label for="classroomId">Classroom Id : </label>
-        <input type="text" name="classroomId" required"><br>
-        <label for="subject">Subject : </label>
-        <input type="text" name="subject" required"><br>
-        <label for="number_of_questions">Number of Questions : </label>
-        <input type="number" name="number_of_questions" required"><br>
-        <label for="marks">Marks : </label>
-        <input type="number" name="marks" required"><br>
-        <label for="duration">Duration : </label>
-        <input type="text" name="duration" required"><br>
-        <label for="status">Status : </label>
-        <input type="text" name="status" required"><br>
-        <button type="submit">Submit</button>
-    </form>
+      <label for="examId">Exam ID</label>
+      <input type="text" name="examId" required>
 
+      <label for="teacherId">Teacher ID</label>
+      <input type="text" name="teacherId" required>
+
+      <label for="classroomId">Classroom ID</label>
+      <input type="text" name="classroomId" required>
+
+      <label for="subject">Subject</label>
+      <input type="text" name="subject" required>
+
+      <label for="number_of_questions">No. of Questions</label>
+      <input type="number" name="number_of_questions" required>
+
+      <label for="marks">Marks</label>
+      <input type="number" name="marks" required>
+
+      <label for="duration">Duration</label>
+      <input type="text" name="duration" required>
+
+      <label for="status">Status</label>
+      <input type="text" name="status" required>
+
+      <button type="submit">Submit</button>
+    </form>
+  </div>
 
 </body>
 </html>

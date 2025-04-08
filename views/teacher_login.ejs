@@ -4,6 +4,71 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Teacher Login</title>
+    <style>
+        #outer{
+    height: 240px;
+    width: 400px;
+    text-align:center;
+    position: fixed;
+    top: 30%;
+    left: 33%;
+    border-radius: 5px;
+    background-color: rgba(0, 89, 255, 0.2);
+    z-index: 3;
+    padding-bottom: 30px;
+
+
+}
+
+button:hover{
+    background-color: #008CBA;
+    color: white;
+}
+button:active{
+    transform: translateY(5px);
+    box-shadow: 0px 0px 8px rgb(45, 44, 44);
+}
+button{
+    border-radius: 10px;
+    background-color: white;
+    color:  #008CBA;
+    border: 2px solid  #008CBA;
+    font-size: 17px;
+    padding: 7px 32px;
+    transition-duration: 0.4s;
+    
+    
+}
+label{
+    font-size:20px ;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+   
+}
+h2{
+    font-size: 30px;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+   
+}
+body{
+    background-image:url("/images/teacher_bg.jpg");
+    background-size: cover;
+}
+input {
+    border: none;
+    border-bottom: 2px solid black;
+    outline: none;
+    width: 200px;
+    padding: 5px;
+    font-size: 16px;
+    transition: border-bottom 0.3s ease-in-out;
+    background: transparent;
+}
+
+input:focus {
+    border-bottom: 2px solid blue; /* Changes color on focus */
+}
+
+    </style>
     <script>
         window.onload = function() {
         var message = "<%= message %>";  
@@ -13,19 +78,24 @@
     };</script>
 </head>
 <body>
-    <h2>Teacher Login</h2>
+    <div id="outer">
+        <div id="inner1" class="inner">
+    <h2>Teacher Login</h2></div>
+    <div id="inner2" class="inner">
     <form action="/teacher_login" method="POST">
         <label for="username">Username:</label>
         <input type="text" name="username" required>
         <label for="password">Password:</label>
-        <input type="password" name="password" required>
+        <input type="password" name="password" required><br><br><br>
         <button type="submit">Login</button>
+        <button type="button" onclick="redirectTo('teacher_signup')">Sign Up</button>
     </form>
-    <button type="button" onclick="redirectTo('teacher_signup')">Sign Up</button>
+   
     <script>
         function redirectTo(page){
             window.location.href = page;
         }
-    </script>
+    </script></div>
+    </div>
 </body>
 </html>
