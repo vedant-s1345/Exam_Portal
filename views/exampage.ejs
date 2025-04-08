@@ -4,85 +4,98 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Exam</title>
-</head>
-<style>
-    body{
-        background-color: #89CFF0;
-    }
-    .content{
-        margin : 1rem;
-        padding: 1rem;
-    }
-    #exam-subject{
-        font-size: 3rem;
-    }
-    .timer{
-        padding: 1rem;
-    }
-    #hours, #minutes, #seconds, .dots{
-        font-size:3rem;
-    }
-    #question-container{
-        padding: 1rem;
-        
-        border: 2px solid black;
-        border-radius: 10px;
-    }
-    #prev-button, #next-button, #submit-button{
-        font-size: 1rem;
-        padding: 0.5rem 1rem;
-        margin: 15px;
-        border-radius: 5px;
-        border: none;
-        cursor: pointer;
-        transition: background-color 0.3s ease, color 0.3s ease;
-    }
-    #prev-button:hover, #next-button:hover, #submit-button:hover {
-        background-color: #007bff;
+    <style>
+        body{
+            background-color: #F2EFE7;
+
+        }
+      header{
+         height: 50px;
+         border-bottom: 2px solid black;
+         position: sticky;
+         top: 0;
+         text-align: center;
+         font-size: 40px;
+         background-color: #205781;
+         color: white;
+
+      }
+      #heading{
+        text-align: center;
+        border: 2px solid transparent;
+        background-color: #008CBA;
         color: white;
-    }
-    button :hover{
-        background-color: aqua;
-    }
-    #question-text{
-        font-size: 1.5rem;
-    }
-    #options{
-        font-size: 1.3rem;
-    }
-    #options input {
-        margin-bottom: 10px; 
-    }
-    #options label {
-        display: inline-block;
-        margin-left: 5px;
-        font-size: 1rem;
-        cursor: pointer;
-    }
-</style>
+        height: 20px;
+      }
+      .timer{
+        text-align: center;
+        height: 20px;
+        width: 120px;
+        border: 2px solid transparent;
+        margin: auto;
+        margin-bottom: 4px;
+        background-color: #008CBA;
+        color: white;
+      }
+      #question-container{
+        height: 400px;
+        border: 2px solid transparent;
+        background-color: white;
+        padding-left: 10px;
+      }
+      button:hover{
+    background-color: #008CBA;
+    color: white;
+}
+button:active{
+    transform: translateY(5px);
+    box-shadow: 0px 0px 8px rgb(45, 44, 44);
+}
+button{
+    border-radius: 10px;
+    background-color: white;
+    color:  #008CBA;
+    border: 2px solid  #008CBA;
+    font-size: 17px;
+    padding: 7px 32px;
+    transition-duration: 0.4s;
+    
+    
+}
+#submit-button{
+    position: fixed;
+    right: 11px;
+}
+
+
+    </style>
+</head>
 <body>
-    <div class="content">
-        <center><h1 id="exam-subject">Exam: <%= exam.subject %></h1></center>
-        
-        <div class="timer">
-            <center><span id="hours">00</span><span class="dots">:</span><span id="minutes">00</span><span class="dots">:</span><span id="seconds">00</span></center>
-        </div>
+    <header>Online Exam Portal</header>
 
-        <div id="question-container">
-            <h2>Question <span id="question-number"></span> of <%= questions.length %></h2>
-            <p id="question-text"></p>
-
-            <div id="options"></div>
-
-            <button id="prev-button" disabled>Previous</button>
-            <button id="next-button">Next</button>
-        </div>
-
-        <form method="post" action="/student/<%= studentId %>/<%= examId %>/submitexam">
-            <input type="hidden" name="answers" id="answers-input">
-            <button type="submit" id="submit-button">Submit</button>
-        </form>
+    <h4 id="heading">Exam: <%= exam.subject %></h4>
+    
+    <div class="timer">
+        <span>Clock : </span><span id="hours">00</span>:<span id="minutes">00</span>:<span id="seconds">00</span>
     </div>
+
+    <div id="question-container">
+        <h2>Question <span id="question-number"></span> of <%= questions.length %></h2>
+        <p id="question-text"></p>
+
+        <div id="options"></div>
+
+    </div><br>
+    <button id="prev-button" disabled>Previous</button>
+    <button id="next-button">Next</button>
+
+
+
+    <form method="post" action="/student/<%= studentId %>/<%= examId %>/submitexam">
+        <input type="hidden" name="answers" id="answers-input">
+        <button type="submit" id="submit-button">Submit</button>
+    </form>
+
     <script>
         let duration = "<%= exam.duration %>"; 
         let questions = JSON.parse('<%- JSON.stringify(questions) %>'); 
@@ -174,30 +187,15 @@
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify({ score: score})
+                body: JSON.stringify({ score: score, answers: userAnswers })
             })
             .then(response => response.json())
             .then(data => console.log(data))
             .catch(error => console.error("Error:", error));
         });
 
-        let tabSwitchCount = 0;
-        const maxTabSwitches = 3; 
-
-        document.addEventListener("visibilitychange", function () {
-            if (document.hidden) {
-                tabSwitchCount++;
-
-                if (tabSwitchCount >= maxTabSwitches) {
-                    alert("You have switched tabs multiple times! Your exam will be auto-submitted.");
-                    document.getElementById('submit-button').click();
-                } else {
-                    alert("Warning! You are not allowed to switch tabs during the exam.");
-                }
-            }
-        });
-
         updateQuestion();
     </script>
 </body>
 </html>
+
