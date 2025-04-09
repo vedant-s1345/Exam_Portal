@@ -3,41 +3,121 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Manage Classroom</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to right, #1e3c72, #2a5298);
+            color: #fff;
+            text-align: center;
+        }
+
+        .container {
+            width: 90%;
+            margin: 40px auto;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            color: #000;
+        }
+
+        h1, h2 {
+            color: #1565c0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background-color: #e3f2fd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 14px 16px;
+            text-align: center;
+            border: 1px solid #90caf9;
+        }
+
+        th {
+            background-color: #0d47a1;
+            color: #fff;
+        }
+
+        tr:nth-child(even) {
+            background-color: #bbdefb;
+        }
+
+        tr:nth-child(odd) {
+            background-color: #e3f2fd;
+        }
+
+        .btn, button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            background-color: #1565c0;
+            color: white;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover, button:hover {
+            background-color: #0d47a1;
+            transform: scale(1.05);
+        }
+
+        .btn:active, button:active {
+            transform: scale(0.95);
+            filter: brightness(90%);
+        }
+    </style>
 </head>
 <body>
-    <h1>Teacher = <%= teacherId %></h1>
-    <h2>Classroom = <%= classroomId %></h2>
-    <table>
-        <tr>
-            <th>StudentId</th>
-            <th>Name</th>
-            <th>
-                <form method="post" action="/teacher/<%= teacherId %>/manageClassroom/createClassroom/addstudentstoclass">
-                    <button type="submit">Done</button>
-                </form>
-            </th>
-        </tr>
+    <div class="container">
+        <h1>Teacher: <%= teacherId %></h1>
+        <h2>Classroom: <%= classroomId %></h2>
 
-        <%
-            const addedIds = addedstudentIds.map(s => s.studentId);
-        %>
-
-        <% for(student of students) { %>
+        <table>
             <tr>
-                <th><%= student.studentId %></th>
-                <th><%= student.username %></th>
-                <th>
-                    <% if (addedIds.includes(student.studentId)) { %>
-                        <button disabled>Added</button>
-                    <% } else { %>
-                    <form method="post" action="/teacher/<%= teacherId %>/manageClassroom/<%= classroomId %>/addstudent/<%= student.studentId %>">
-                        <button type="submit">Add</button>
-                    </form>
-                    <% } %>
-                </th>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Action</th>
             </tr>
-        <% } %>
-    </table>
+            <%
+                const addedIds = addedstudentIds.map(s => s.studentId);
+            %>
+            <% for(student of students) { %>
+                <tr>
+                    <td><%= student.studentId %></td>
+                    <td><%= student.username %></td>
+                    <td>
+                        <% if (addedIds.includes(student.studentId)) { %>
+                            <button disabled>Added</button>
+                        <% } else { %>
+                            <form method="post" action="/teacher/<%= teacherId %>/manageClassroom/<%= classroomId %>/addstudent/<%= student.studentId %>">
+                                <button type="submit">Add</button>
+                            </form>
+                        <% } %>
+                    </td>
+                </tr>
+            <% } %>
+        </table>
+
+        <div style="margin-top: 20px;">
+            <form method="post" action="/teacher/<%= teacherId %>/manageClassroom/createClassroom/addstudentstoclass">
+                <button class="btn" type="submit"><i class="fas fa-check"></i> Done</button>
+            </form>
+        </div>
+    </div>
 </body>
 </html>
