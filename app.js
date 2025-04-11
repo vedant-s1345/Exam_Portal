@@ -218,7 +218,7 @@ app.get("/teacher/:teacherId",(req,res)=>{
 })
 
 //teacher going to manage a classroom
-app.get("/teacher/:teacherId/manageClassroom",(req,res)=>{
+app.get("/teacher/:teacherId/manageClassroom",(req,res)=>{ 
     const {teacherId} = req.params;
     let get_classroomId = `SELECT classroomId FROM manageclassroom WHERE teacherId = ?`;
     

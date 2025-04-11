@@ -193,6 +193,21 @@ button{
             .then(data => console.log(data))
             .catch(error => console.error("Error:", error));
         });
+        let tabSwitchCount = 0;
+         const maxTabSwitches = 3; 
+ 
+         document.addEventListener("visibilitychange", function () {
+             if (document.hidden) {
+                 tabSwitchCount++;
+ 
+                 if (tabSwitchCount >= maxTabSwitches) {
+                     alert("You have switched tabs multiple times! Your exam will be auto-submitted.");
+                     document.getElementById('submit-button').click();
+                 } else {
+                     alert("Warning! You are not allowed to switch tabs during the exam.");
+                 }
+             }
+            })
 
         updateQuestion();
     </script>

@@ -153,7 +153,7 @@
             <% exams.forEach((exam,index)=>{%>
                 <div class="inner">
                 <h4>Exam : <%= exam.subject %></h4>
-                <h4>Teacher : <%= exam.teacherId %>/h4>
+                <h4>Teacher : <%= exam.teacherId %> </h4>
                 <h4>Classroom : <%= exam.classroomId %></h4>
                 <form method="post" action="/student/<%= student.studentId %>/<%= exam.examId %>/giveexam">
                     <button type="submit">Give Exam</button>
