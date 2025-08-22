@@ -194,20 +194,49 @@ button{
             .catch(error => console.error("Error:", error));
         });
         let tabSwitchCount = 0;
-         const maxTabSwitches = 3; 
+        const maxTabSwitches = 3; 
  
-         document.addEventListener("visibilitychange", function () {
-             if (document.hidden) {
-                 tabSwitchCount++;
- 
-                 if (tabSwitchCount >= maxTabSwitches) {
-                     alert("You have switched tabs multiple times! Your exam will be auto-submitted.");
-                     document.getElementById('submit-button').click();
-                 } else {
-                     alert("Warning! You are not allowed to switch tabs during the exam.");
-                 }
-             }
-            })
+
+        const minInitialWidth = 1500; 
+        const minInitialHeight = 700; // optional height restriction
+
+        function checkInitialScreenSize() {
+            if (window.innerWidth < minInitialWidth || window.innerHeight < minInitialHeight) {
+                alert("Your screen size is too small. Please maximize your window or use a larger screen to start the exam.");
+                // Optionally, you can auto-reload or block the exam page until resized:
+                window.location.reload(); 
+            }
+        }
+        checkInitialScreenSize();
+
+        document.addEventListener("visibilitychange", function () {
+            if (document.hidden) {
+                tabSwitchCount++;
+
+                if (tabSwitchCount >= maxTabSwitches) {
+                    alert("You have switched tabs multiple times! Your exam will be auto-submitted.");
+                    document.getElementById('submit-button').click();
+                } else {
+                    alert("Warning! You are not allowed to switch tabs during the exam.");
+                }
+            }
+        });
+
+        const minWidth = 1700; 
+        const minHeight = 700; 
+        let resizeWarningShown = false;
+
+        window.addEventListener("resize", function () {
+            if (window.innerWidth < minWidth || window.innerHeight < minHeight) {
+                if (!resizeWarningShown) {
+                    resizeWarningShown = true;
+                    alert("Warning! Screen resizing or split-screen is not allowed during the exam.");
+                } else {
+                    alert("You have violated screen size rules! Your exam will be auto-submitted.");
+                    document.getElementById('submit-button').click();
+                }
+            }
+        });
 
         updateQuestion();
     </script>

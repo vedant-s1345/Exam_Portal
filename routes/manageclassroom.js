@@ -1,0 +1,174 @@
+const express = require('express');
+const router = express.Router();
+const connection = require('../db');
+
+//teacher going to manage a classroom
+router.get("/teacher/:teacherId/manageClassroom",(req,res)=>{ 
+    const {teacherId} = req.params;
+    let get_classroomId = `SELECT classroomId FROM manageclassroom WHERE teacherId = ?`;
+    
+    connection.query(get_classroomId,[teacherId],(err,result_classroom)=>{
+        if(err) throw err;
+        let get_teacher = `SELECT * FROM teacher WHERE teacherId = ?`;
+        connection.query(get_teacher,[teacherId],(err,result_teacher)=>{
+            if (err) throw err;
+            if (result_teacher.length>0){
+                res.render("manage_classroom",{teacher : result_teacher[0], classrooms : result_classroom});
+            }
+        })
+    })
+});
+
+router.post("/teacher/:teacherId/manageClassroom",(req,res)=>{
+    const {teacherId} = req.params;
+    let get_classroomId = `SELECT classroomId FROM manageclassroom WHERE teacherId = ?`;
+    
+    connection.query(get_classroomId,[teacherId],(err,result_classroom)=>{
+        if(err) throw err;
+        let get_teacher = `SELECT * FROM teacher WHERE teacherId = ?`;
+        connection.query(get_teacher,[teacherId],(err,result_teacher)=>{
+            if (err) throw err;
+            if (result_teacher.length>0){
+                res.render("manage_classroom",{teacher : result_teacher[0], classrooms : result_classroom});
+            }
+        })
+    })
+});
+
+
+
+//view assigned exams by teacher
+router.post("/teacher/:teacherId/manageClassroom/:classroomId/view_assigned_exams",(req,res)=>{
+    let {teacherId,classroomId} = req.params;
+    let all_exams = `SELECT * FROM exam WHERE teacherId = ? AND classroomId = ?`;
+    connection.query(all_exams,[teacherId,classroomId],(err,result_exams)=>{
+        if(err) throw err;
+        res.render("view_assigned_exams",{exams : result_exams,teacherId,classroomId,teacherId});
+    })
+});
+
+//view result
+router.post("/teacher/:teacherId/manageClassroom/:classroomId/:examId/viewResult",(req,res)=>{
+    let {teacherId, classroomId, examId} = req.params;
+    let get_result = `SELECT * from exam_result WHERE examId = ?`;
+    connection.query(get_result,[examId],(err,results)=>{
+        if(err) throw err;
+        console.log(results);
+        res.render("view_result",{results});
+    })
+})
+
+//creating new classroom by teacher
+router.post("/teacher/:teacherId/manageClassroom/createClassroom",(req,res)=>{
+    const {teacherId} =req.params;
+    res.render("createClassroom",{teacherId : teacherId});
+});
+
+//adding teacher to a classroom
+router.post("/teacher/:teacherId/manageClassroom/createClassroom/addteachertoclassroom",(req,res)=>{
+    const {creatingteacherId,classroomId} = req.body;
+    const {teacherId} = req.params;
+    let insert_teacher = `INSERT INTO manageclassroom(teacherId,classroomId) VALUE(?,?)`;
+    connection.query(insert_teacher,[creatingteacherId,classroomId],(err,result)=>{
+        if (err) throw err;
+        let get_all_students = `SELECT * FROM student`;
+        connection.query(get_all_students,(err, result_all_students)=>{
+            let get_added_students = `SELECT studentId FROM classroom WHERE classroomId = ?`;
+            connection.query(get_added_students,[classroomId],(err,result_added_students)=>{
+                if (err) throw err;
+                const addedstudentIds = result_added_students.map(row => row.studentId);
+                res.render("addstudents",{teacherId : teacherId,classroomId : classroomId,students : result_all_students, addedstudentIds : addedstudentIds});
+            })
+        })
+    })
+});
+
+router.get("/teacher/:teacherId/manageClassroom/createClassroom/addstudent/:classroomId",(req,res)=>{
+    const {teacherId, classroomId} = req.params;
+    let get_all_students = `SELECT * FROM student`;
+    connection.query(get_all_students,(err, result_all_students)=>{
+        let get_added_students = `SELECT studentId FROM classroom WHERE classroomId = ?`;
+        connection.query(get_added_students,[classroomId],(err,result_added_students)=>{
+            if (err) throw err;
+            res.render("addstudents",{teacherId : teacherId,classroomId : classroomId,students : result_all_students, addedstudentIds : result_added_students});
+        })
+    })
+});
+
+//adding a student to a classroom by teacher
+router.post("/teacher/:teacherId/manageClassroom/:classroomId/addstudent/:studentId",(req,res)=>{
+    const {teacherId , classroomId,studentId} = req.params;
+    let insert_student = `INSERT INTO classroom VALUE(?,?)`;
+    connection.query(insert_student,[classroomId,studentId],(err,result)=>{
+        if(err) throw err;
+        res.redirect(`/teacher/${teacherId}/manageClassroom/createClassroom/addstudent/${classroomId}`);
+    })
+});
+
+//Classrooom creation done by teacher
+router.post("/teacher/:teacherId/manageClassroom/createClassroom/addstudentstoclass",(req,res)=>{
+    const {teacherId} = req.params;
+    res.redirect(`/teacher/${teacherId}`);
+});
+
+//View Classroom by teacher
+router.post("/teacher/:teacherId/manageClassroom/:classroomId/viewstudents", (req, res) => {
+    const { teacherId, classroomId } = req.params;
+    let get_students_in_class = `SELECT studentId FROM classroom WHERE classroomId = ?`;
+
+    connection.query(get_students_in_class, [classroomId], (err, result_studentIds_in_class) => {
+        if (err) {
+            return res.send("Database error");
+        }
+        if (result_studentIds_in_class.length === 0) {
+            return res.render("viewstudents", { teacherId, classroomId, students: [] });
+        }
+        const studentIds = result_studentIds_in_class.map(row => row.studentId);
+        let get_student_details = `SELECT studentId, username FROM student WHERE studentId IN (?)`;
+        connection.query(get_student_details, [studentIds], (err, result_students) => {
+            if (err) throw err;
+            res.render("viewstudents", { teacherId, classroomId, students: result_students });
+        });
+    });
+});
+
+//remove student from classroom by teacher
+router.post("/teacher/:teacherId/manageClassroom/:classroomId/viewstudents/:studentId/remove", (req, res) => {
+    const { teacherId, classroomId, studentId } = req.params;
+    let remove_student_query = `DELETE FROM classroom WHERE classroomId = ? AND studentId = ?`;
+    connection.query(remove_student_query, [classroomId, studentId], (err, result) => {
+        if (err) throw err;
+        res.redirect(`/teacher/${teacherId}/manageClassroom/${classroomId}/viewstudents`);
+    });
+});
+
+router.get("/teacher/:teacherId/manageClassroom/:classroomId/viewstudents", (req, res) => {
+    const { teacherId, classroomId } = req.params;
+    let get_students_in_class = `SELECT studentId FROM classroom WHERE classroomId = ?`;
+    connection.query(get_students_in_class, [classroomId], (err, result_studentIds_in_class) => {
+        if (err) throw err;
+        if (result_studentIds_in_class.length === 0) {
+            return res.render("viewstudents", { teacherId, classroomId, students: [] });
+        }
+        const studentIds = result_studentIds_in_class.map(row => row.studentId);
+        let get_student_details = `SELECT studentId, username FROM student WHERE studentId IN (?)`;
+        connection.query(get_student_details, [studentIds], (err, result_students) => {
+            if (err) throw err;
+            res.render("viewstudents", { teacherId, classroomId, students: result_students });
+        });
+    });
+});
+
+//delete classroom by teacher
+router.post("/teacher/:teacherId/manageClassroom/:classroomId/deleteclassroom",(req,res)=>{
+    const {teacherId, classroomId} = req.params;
+    let from_manageclassroom = `DELETE FROM manageclassroom WHERE classroomId = ? AND teacherId = ?`;
+    let from_exam = `DELETE FROM ongoing_examclassroom WHERE classroomId = ? AND teacherId = ?`;
+    connection.query(from_manageclassroom,[classroomId,teacherId],(err,result_deleted)=>{
+        if (err) throw err;
+        res.redirect(`/teacher/${teacherId}/manageClassroom`);
+    })
+});
+
+
+module.exports = router;
