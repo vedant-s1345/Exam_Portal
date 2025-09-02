@@ -100,14 +100,16 @@ router.get("/teacher/:teacherId/manageClassroom/createClassroom/addstudent/:clas
     })
 });
 
-router.post("/teacher/:teacherId/manageClassroom/:classroomId/addstudent/excel",
-    upload.single("file"), (req, res) => {
+router.post(
+  "/teacher/:teacherId/manageClassroom/:classroomId/addstudent/excel",
+  upload.single("file"),
+  (req, res) => {
     const { teacherId, classroomId } = req.params;
 
-    console.log("Excel upload route hit!");
+    console.log("✅ Excel upload route hit!");
 
     if (!req.file) {
-        return res.send("No file uploaded");
+      return res.send("⚠️ No file uploaded");
     }
 
     const filePath = req.file.path;
@@ -116,17 +118,38 @@ router.post("/teacher/:teacherId/manageClassroom/:classroomId/addstudent/excel",
     const sheet = workbook.Sheets[sheetName];
     const data = xlsx.utils.sheet_to_json(sheet);
 
-    data.forEach(row => {
-        if (row.studentId) {
+    data.forEach((row) => {
+      const studentId = row.PRN; // 👈 pick from PRN column only
+
+      if (studentId) {
+        // Verify student exists in student table
+        const checkStudent = `SELECT studentId FROM student WHERE studentId = ?`;
+        connection.query(checkStudent, [studentId], (err, results) => {
+          if (err) {
+            console.error("❌ Error checking student:", err);
+            return;
+          }
+
+          if (results.length > 0) {
+            // Student exists, insert into classroom
             const insertQuery = `INSERT INTO classroom (classroomId, studentId) VALUES (?, ?)`;
-            connection.query(insertQuery, [classroomId, row.studentId], (err) => {
-                if (err && err.code !== "ER_DUP_ENTRY") throw err;
+            connection.query(insertQuery, [classroomId, studentId], (err2) => {
+              if (err2 && err2.code !== "ER_DUP_ENTRY") {
+                console.error("❌ Insert error:", err2);
+              }
             });
-        }
+          } else {
+            console.log(`⚠️ Student with PRN ${studentId} not found in student table`);
+          }
+        });
+      }
     });
 
+    // Redirect back after processing
     res.redirect(`/teacher/${teacherId}/manageClassroom/${classroomId}/viewstudents`);
-});
+  }
+);
+
 
 //adding a student manually to a classroom by teacher
 router.post("/teacher/:teacherId/manageClassroom/:classroomId/addstudent/:studentId",(req,res)=>{
