@@ -86,41 +86,14 @@
     <div class="container">
         <h1>Teacher: <%= teacherId %></h1>
         <h2>Classroom: <%= classroomId %></h2>
-        <h3>Upload Excel</h3>
-        <form action="/teacher/<%= teacherId %>/manageClassroom/<%= classroomId %>/addstudent/excelpage" method="get">
-            <button type="submit">Go to upload</button>
-        </form>
-
-        <table>
-            <tr>
-                <th>Student ID</th>
-                <th>Name</th>
-                <th>Action</th>
-            </tr>
-            <%
-                const addedIds = addedstudentIds.map(s => s.studentId);
-            %>
-            <% for(student of students) { %>
-                <tr>
-                    <td><%= student.studentId %></td>
-                    <td><%= student.username %></td>
-                    <td>
-                        <% if (addedIds.includes(student.studentId)) { %>
-                            <button disabled>Added</button>
-                        <% } else { %>
-                            <form method="post" action="/teacher/<%= teacherId %>/manageClassroom/<%= classroomId %>/addstudent/<%= student.studentId %>">
-                                <button type="submit">Add</button>
-                            </form>
-                        <% } %>
-                    </td>
-                </tr>
-            <% } %>
-        </table>
-
         <div style="margin-top: 20px;">
-            <form method="post" action="/teacher/<%= teacherId %>/manageClassroom/createClassroom/addstudentstoclass">
-                <button class="btn" type="submit"><i class="fas fa-check"></i> Done</button>
-            </form>
+            <div style="margin-top: 20px;">
+                <form method="post" enctype="multipart/form-data" 
+                    action="/teacher/<%= teacherId %>/manageClassroom/<%= classroomId %>/addstudent/excel">
+                    <input type="file" name="file" accept=".xlsx" required>
+                    <button class="btn" type="submit"><i class="fas fa-upload"></i> Upload Excel</button>
+                </form>
+            </div>
         </div>
     </div>
 </body>
