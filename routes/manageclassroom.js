@@ -1,6 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const connection = require('../db');
+const multer = require("multer");
+const xlsx = require("xlsx");
+const path = require("path");
+const upload = multer({ dest: path.join(__dirname, '../uploads') });
+
 
 //teacher going to manage a classroom
 router.get("/teacher/:teacherId/manageClassroom",(req,res)=>{ 
@@ -95,7 +100,7 @@ router.get("/teacher/:teacherId/manageClassroom/createClassroom/addstudent/:clas
     })
 });
 
-//adding a student to a classroom by teacher
+//adding a student manually to a classroom by teacher
 router.post("/teacher/:teacherId/manageClassroom/:classroomId/addstudent/:studentId",(req,res)=>{
     const {teacherId , classroomId,studentId} = req.params;
     let insert_student = `INSERT INTO classroom VALUE(?,?)`;
@@ -104,6 +109,18 @@ router.post("/teacher/:teacherId/manageClassroom/:classroomId/addstudent/:studen
         res.redirect(`/teacher/${teacherId}/manageClassroom/createClassroom/addstudent/${classroomId}`);
     })
 });
+
+router.get("/teacher/:teacherId/manageClassroom/:classroomId/addstudent/excelpage", (req,res)=>{
+    const {teacherId, classroomId} = req.params;
+    res.render("uploadStudents",{teacherId:teacherId, classroomId : classroomId});
+});
+
+//adding students through excel
+router.post("/teacher/:teacherId/manageClassroom/:classroomId/addstudent/excel", upload.single("file"), (req, res) => {
+    console.log("Route hit!");
+    console.log(req.file);
+}
+);
 
 //Classrooom creation done by teacher
 router.post("/teacher/:teacherId/manageClassroom/createClassroom/addstudentstoclass",(req,res)=>{
