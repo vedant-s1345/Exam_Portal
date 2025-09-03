@@ -11,13 +11,6 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Middleware
-app.use(session({
-    secret: "abcd",   // change this to a strong random string
-    resave: false,
-    saveUninitialized: false,
-    cookie: { secure: false }    // use true if HTTPS
-}));
-
 app.use(express.urlencoded({extended:true}));
 app.set("view engine","ejs");
 app.set("views",path.join(__dirname,"/views"));
