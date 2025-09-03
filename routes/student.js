@@ -7,36 +7,30 @@ router.get("/student_login",(req,res)=>{
     res.render("student_login",{message : null});
 });
 
-router.post("/student_login",(req,res)=>{
-    const {username,password} = req.body;
-    let q=`SELECT * FROM Student WHERE username = ?`;
-    let update_status = `UPDATE student SET status = 'ACTIVE' WHERE username = ?`;
+router.post("/student_login", (req, res) => {
+    const { username, password } = req.body;
+    let q = `SELECT * FROM student WHERE username = ?`; // ✅ lowercase "student"
 
-    connection.query(q,[username] , (err, result)=>{
+    connection.query(q, [username], (err, result) => {
         if (err) throw err;
+
         if (result.length > 0) {
             const student = result[0];
-            if(password == student.password && student.status == "INACTIVE"){
-                connection.query(update_status,[username],()=>{
-                    res.redirect(`/student/${student.studentId}`);
-                })
-            }
-            else{
-                res.render("student_login",{ message: "Invalid Username or Password" });
+            if (password === student.password) {
+                console.log("Login success, session set:", req.session.studentId);
+                res.redirect(`/student/${student.studentId}`);
+            } else {
+                return res.render("student_login", { message: "Invalid Password" });
             }
         } else {
-            res.render("student_login",{ message: "No such student found" });
+            return res.render("student_login", { message: "No such student found" });
         }
-    })
+    });
 });
 
 // Student logout
-router.post("/student/:studentId/logout",(req,res)=>{
-    let {studentId} = req.params;
-    let update_status = `UPDATE student SET status = "INACTIVE" WHERE studentId = ?`;
-    connection.query(update_status,[studentId],()=>{
-        res.redirect(`/student_login`);
-    })
+router.post("/student/:studentId/logout", (req, res) => {
+    res.redirect("/student_login");
 });
 
 // Student signup
@@ -59,6 +53,7 @@ router.post("/student_signup",(req,res)=>{
 //student home page
 router.get("/student/:studentId", (req, res) => {
     const { studentId } = req.params;
+
     let get_student = `SELECT * FROM student WHERE studentId = ?`;
     let get_examId = `SELECT DISTINCT examId FROM ongoing_exam WHERE studentId = ? AND status = "Not Attempted"`;
     let get_exam_details = `SELECT examId, teacherId, classroomId, subject FROM exam WHERE examId = ?`;
@@ -71,7 +66,7 @@ router.get("/student/:studentId", (req, res) => {
 
                 let exam_details_promises = result_examIds.map(exam => {
                     return new Promise((resolve, reject) => {
-                        connection.query(get_exam_details, exam.examId, (err, result_exam_details) => {
+                        connection.query(get_exam_details, [exam.examId], (err, result_exam_details) => {
                             if (err) return reject(err);
                             resolve(result_exam_details[0]);
                         });
@@ -88,7 +83,7 @@ router.get("/student/:studentId", (req, res) => {
                     });
             });
         } else {
-            res.redirect(`/`);
+            res.redirect(`/student_login`);
         }
     });
 });

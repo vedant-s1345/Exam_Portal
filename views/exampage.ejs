@@ -44,31 +44,35 @@
         padding-left: 10px;
       }
       button:hover{
-    background-color: #008CBA;
-    color: white;
-}
-button:active{
-    transform: translateY(5px);
-    box-shadow: 0px 0px 8px rgb(45, 44, 44);
-}
-button{
-    border-radius: 10px;
-    background-color: white;
-    color:  #008CBA;
-    border: 2px solid  #008CBA;
-    font-size: 17px;
-    padding: 7px 32px;
-    transition-duration: 0.4s;
-    
-    
-}
-#submit-button{
-    position: fixed;
-    right: 11px;
-}
-
+        background-color: #008CBA;
+        color: white;
+    }
+    button:active{
+        transform: translateY(5px);
+        box-shadow: 0px 0px 8px rgb(45, 44, 44);
+    }
+    button{
+        border-radius: 10px;
+        background-color: white;
+        color:  #008CBA;
+        border: 2px solid  #008CBA;
+        font-size: 17px;
+        padding: 7px 32px;
+        transition-duration: 0.4s;
+        
+        
+    }
+    #submit-button{
+        position: fixed;
+        right: 11px;
+    }
 
     </style>
+    <script type="text/javascript">
+        function preventBack(){window.history.forward()};
+        setTimeout("preventBack()", 0);
+        window.onunload = function(){null;}
+    </script>
 </head>
 <body>
     <header>Online Exam Portal</header>

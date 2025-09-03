@@ -88,18 +88,6 @@ router.post("/teacher/:teacherId/manageClassroom/createClassroom/addteachertocla
     })
 });
 
-router.get("/teacher/:teacherId/manageClassroom/createClassroom/addstudent/:classroomId",(req,res)=>{
-    const {teacherId, classroomId} = req.params;
-    let get_all_students = `SELECT * FROM student`;
-    connection.query(get_all_students,(err, result_all_students)=>{
-        let get_added_students = `SELECT studentId FROM classroom WHERE classroomId = ?`;
-        connection.query(get_added_students,[classroomId],(err,result_added_students)=>{
-            if (err) throw err;
-            res.render("addstudents",{teacherId : teacherId,classroomId : classroomId,students : result_all_students, addedstudentIds : result_added_students, excelFile :null});
-        })
-    })
-});
-
 router.post(
   "/teacher/:teacherId/manageClassroom/:classroomId/addstudent/excel",
   upload.single("file"),
@@ -152,42 +140,13 @@ router.post(
 
 
 //adding a student manually to a classroom by teacher
-router.post("/teacher/:teacherId/manageClassroom/:classroomId/addstudent/:studentId",(req,res)=>{
-    const {teacherId , classroomId,studentId} = req.params;
-    let insert_student = `INSERT INTO classroom VALUE(?,?)`;
-    connection.query(insert_student,[classroomId,studentId],(err,result)=>{
-        if(err) throw err;
-        res.redirect(`/teacher/${teacherId}/manageClassroom/createClassroom/addstudent/${classroomId}`);
-    })
-});
-
-//adding students through excel
-// router.post("/teacher/:teacherId/manageClassroom/:classroomId/addstudent/excel", 
-//     upload.single("file"), (req, res) => {
-//     const { teacherId, classroomId } = req.params;
-//     console.log("Came into route");
-//     if (!req.file) {
-//         return res.send("No file uploaded");
-//     }
-
-//     const filePath = req.file.path;
-//     const workbook = xlsx.readFile(filePath);
-//     const sheetName = workbook.SheetNames[0];
-//     const sheet = workbook.Sheets[sheetName];
-//     const data = xlsx.utils.sheet_to_json(sheet);
-
-//     // Expecting Excel file with column "studentId"
-//     data.forEach(row => {
-//         if (row.studentId) {
-//             const insertQuery = `INSERT INTO classroom (classroomId, studentId) VALUES (?, ?)`;
-//             connection.query(insertQuery, [classroomId, row.studentId], (err) => {
-//                 if (err && err.code !== "ER_DUP_ENTRY") throw err;
-//             });
-//         }
-//     });
-
-//     // Redirect back to view students page
-//     res.redirect(`/teacher/${teacherId}/manageClassroom/${classroomId}/viewstudents`);
+// router.post("/teacher/:teacherId/manageClassroom/:classroomId/addstudent/:studentId",(req,res)=>{
+//     const {teacherId , classroomId,studentId} = req.params;
+//     let insert_student = `INSERT INTO classroom VALUE(?,?)`;
+//     connection.query(insert_student,[classroomId,studentId],(err,result)=>{
+//         if(err) throw err;
+//         res.redirect(`/teacher/${teacherId}/manageClassroom/createClassroom/addstudent/${classroomId}`);
+//     })
 // });
 
 //Classrooom creation done by teacher
