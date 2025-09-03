@@ -46,7 +46,7 @@ router.post("/teacher_signup",(req,res)=>{
 
 // Teacher logout
 router.post("/teacher/:teacherId/logout", (req, res) => {
-    res.re
+    res.redirect("/teacher_login");
 });
 
 //teacher home page
