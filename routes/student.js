@@ -9,7 +9,7 @@ router.get("/student_login",(req,res)=>{
 
 router.post("/student_login", (req, res) => {
     const { username, password } = req.body;
-    let q = `SELECT * FROM student WHERE username = ?`; // ✅ lowercase "student"
+    let q = `SELECT * FROM student WHERE username = ?`; 
 
     connection.query(q, [username], (err, result) => {
         if (err) throw err;
@@ -17,7 +17,7 @@ router.post("/student_login", (req, res) => {
         if (result.length > 0) {
             const student = result[0];
             if (password === student.password) {
-                console.log("Login success, session set:", req.session.studentId);
+                
                 res.redirect(`/student/${student.studentId}`);
             } else {
                 return res.render("student_login", { message: "Invalid Password" });
@@ -40,8 +40,14 @@ router.get("/student_signup",(req,res)=>{
 
 router.post("/student_signup",(req,res)=>{
     const {studentId,username,password} = req.body;
-    let q = `INSERT INTO student(studentId,username, password) VALUES(?,?,?) `;
+    let removeduplicate = `DELETE FROM student WHERE studentId = ?`;
+    let q = `INSERT INTO student(studentId,username, password,status) VALUES(?,?,?,"INACTIVE") `;
     try{
+        connection.query(removeduplicate, [studentId],(err,res)=>{
+            if(err){
+                console.log("Student does not exist previously.");
+            }
+        });
         connection.query(q,[studentId,username,password],()=>{
             res.redirect("/student_login");
         });
@@ -87,6 +93,5 @@ router.get("/student/:studentId", (req, res) => {
         }
     });
 });
-
 
 module.exports = router;

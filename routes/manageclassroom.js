@@ -88,6 +88,7 @@ router.post("/teacher/:teacherId/manageClassroom/createClassroom/addteachertocla
     })
 });
 
+//add students through excel
 router.post(
   "/teacher/:teacherId/manageClassroom/:classroomId/addstudent/excel",
   upload.single("file"),
@@ -109,29 +110,37 @@ router.post(
     data.forEach((row) => {
       const studentId = row.PRN; // 👈 pick from PRN column only
 
-      if (studentId) {
-        // Verify student exists in student table
-        const checkStudent = `SELECT studentId FROM student WHERE studentId = ?`;
-        connection.query(checkStudent, [studentId], (err, results) => {
-          if (err) {
-            console.error("❌ Error checking student:", err);
-            return;
-          }
+    //   if (studentId) {
+    //     // Verify student exists in student table
+    //     const checkStudent = `SELECT studentId FROM student WHERE studentId = ?`;
+    //     connection.query(checkStudent, [studentId], (err, results) => {
+    //       if (err) {
+    //         console.error("❌ Error checking student:", err);
+    //         return;
+    //       }
 
-          if (results.length > 0) {
-            // Student exists, insert into classroom
-            const insertQuery = `INSERT INTO classroom (classroomId, studentId) VALUES (?, ?)`;
-            connection.query(insertQuery, [classroomId, studentId], (err2) => {
-              if (err2 && err2.code !== "ER_DUP_ENTRY") {
-                console.error("❌ Insert error:", err2);
-              }
-            });
-          } else {
-            console.log(`⚠️ Student with PRN ${studentId} not found in student table`);
+    //       if (results.length > 0) {
+    //         // Student exists, insert into classroom
+    //         const insertQuery = `INSERT INTO classroom (classroomId, studentId) VALUES (?, ?)`;
+    //         connection.query(insertQuery, [classroomId, studentId], (err2) => {
+    //           if (err2 && err2.code !== "ER_DUP_ENTRY") {
+    //             console.error("❌ Insert error:", err2);
+    //           }
+    //         });
+    //       } else {
+    //         console.log(`⚠️ Student with PRN ${studentId} not found in student table`);
+    //       }
+    //     });
+    //   }
+        if(studentId){
+            const insertquery = `INSERT INTO classroom(classroomId, studentId) VALUES(?,?)`;
+            connection.query(insertquery, [classroomId, studentId], (err2) => {
+               if (err2 && err2.code !== "ER_DUP_ENTRY") {
+                 console.error("❌ Insert error:", err2);
+               }
           }
-        });
-      }
-    });
+       );
+}});
 
     // Redirect back after processing
     res.redirect(`/teacher/${teacherId}/manageClassroom/${classroomId}/viewstudents`);
@@ -204,15 +213,16 @@ router.get("/teacher/:teacherId/manageClassroom/:classroomId/viewstudents", (req
 });
 
 //delete classroom by teacher
-router.post("/teacher/:teacherId/manageClassroom/:classroomId/deleteclassroom",(req,res)=>{
-    const {teacherId, classroomId} = req.params;
-    let from_manageclassroom = `DELETE FROM manageclassroom WHERE classroomId = ? AND teacherId = ?`;
-    let from_exam = `DELETE FROM ongoing_examclassroom WHERE classroomId = ? AND teacherId = ?`;
-    connection.query(from_manageclassroom,[classroomId,teacherId],(err,result_deleted)=>{
+router.post("/teacher/:teacherId/manageClassroom/:classroomId/deleteclassroom", (req, res) => {
+    const { teacherId, classroomId } = req.params;
+
+    let sql = `DELETE FROM manageclassroom WHERE classroomId = ? AND teacherId = ?`;
+    connection.query(sql, [classroomId, teacherId], (err, result) => {
         if (err) throw err;
         res.redirect(`/teacher/${teacherId}/manageClassroom`);
-    })
+    });
 });
+
 
 
 module.exports = router;

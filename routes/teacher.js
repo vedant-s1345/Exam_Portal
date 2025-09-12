@@ -34,8 +34,14 @@ router.get("/teacher_signup",(req,res)=>{
 
 router.post("/teacher_signup",(req,res)=>{
     let {teacherId,username,password} = req.body;
-    let q = `INSERT INTO teacher(teacherId,username, password) VALUES(?,?,?) `;
+    let removeduplicate = `DELETE FROM teacher WHERE teacherId = ?`;
+    let q = `INSERT INTO teacher(teacherId,username, password, status) VALUES(?,?,?, "INACTIVE") `;
     try{
+        connection.query(removeduplicate, [teacherId],(err,res)=>{
+            if(err){
+                console.log("Teacher does not exist previously.");
+            }
+        });
         connection.query(q,[teacherId,username,password],()=>{
             res.render("teacher_login",{message : "Login Again"});
         });
