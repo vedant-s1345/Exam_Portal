@@ -226,6 +226,10 @@
       </div>
 
       <div class="classroom-buttons">
+          <div class="classroom-buttons">
+            <button type="button" onclick="addStudent()">Add Student</button>
+          </div>
+        
         <form method="post" action="/teacher/<%= teacherId %>/manageClassroom/<%= classroomId %>/view_assigned_exams">
           <button type="submit" class="btn-exam"><i class="fas fa-file-alt"></i> View Assigned Exam</button>
         </form>
@@ -236,5 +240,20 @@
       </div>
     </div>
   </div>
+  <script>
+    function addStudent() {
+    const studentId = prompt("Enter Student ID:");
+    if (studentId) {
+        fetch(window.location.pathname + '/addstudents/manually', {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ studentId })
+        }).then(() => {
+            alert("Student added successfully!");
+            location.reload();
+        });
+      }
+    }
+  </script>
 </body>
 </html>

@@ -137,26 +137,85 @@ router.post(
             connection.query(insertquery, [classroomId, studentId], (err2) => {
                if (err2 && err2.code !== "ER_DUP_ENTRY") {
                  console.error("❌ Insert error:", err2);
-               }
-          }
-       );
-}});
-
-    // Redirect back after processing
+                }
+            });
+        }
+    });
     res.redirect(`/teacher/${teacherId}/manageClassroom/${classroomId}/viewstudents`);
   }
 );
 
+//add students manually
+router.post(
+  "/teacher/:teacherId/manageClassroom/:classroomId/viewstudents/addstudents/manually",
+  (req, res) => {
+    const { teacherId, classroomId } = req.params;
+    const { studentId } = req.body;
 
-//adding a student manually to a classroom by teacher
-// router.post("/teacher/:teacherId/manageClassroom/:classroomId/addstudent/:studentId",(req,res)=>{
-//     const {teacherId , classroomId,studentId} = req.params;
-//     let insert_student = `INSERT INTO classroom VALUE(?,?)`;
-//     connection.query(insert_student,[classroomId,studentId],(err,result)=>{
-//         if(err) throw err;
-//         res.redirect(`/teacher/${teacherId}/manageClassroom/createClassroom/addstudent/${classroomId}`);
-//     })
-// });
+    console.log("Adding student:", studentId, "to classroom:", classroomId);
+
+    // 1. Insert student into classroom
+    let insertStudent = `INSERT INTO classroom (classroomId, studentId) VALUES (?, ?)`;
+
+    connection.query(insertStudent, [classroomId, studentId], (err) => {
+      if (err) {
+        console.error("Error inserting student:", err);
+        return res.json({ success: false, message: err.message });
+      }
+
+      // 2. Get all not-completed exams for this classroom
+      let selectExams = `SELECT examId FROM exam WHERE classroomId = ? AND status_of_exam = 'not completed'`;
+
+      connection.query(selectExams, [classroomId], (err, exams) => {
+        if (err) {
+          console.error("Error selecting exams:", err);
+          return res.json({ success: false, message: err.message });
+        }
+
+        if (exams.length === 0) {
+          // No pending exams
+          return res.json({ success: true, message: "Student added (no exams)" });
+        }
+
+        // Process each exam one by one
+        exams.forEach((exam) => {
+          let selectQuestions = `SELECT questionId FROM questions WHERE examId = ?`;
+
+          connection.query(selectQuestions, [exam.examId], (err, questions) => {
+            if (err) {
+              console.error("Error selecting questions:", err);
+              return;
+            }
+
+            if (questions.length > 0) {
+              let insertOngoing = `INSERT INTO ongoing_exam (studentId, examId, questionId, status, result) VALUES ?`;
+
+              let values = questions.map((q) => [
+                studentId,
+                exam.examId,
+                q.questionId,
+                "Not Attempted", // default status
+                null, // result not available yet
+              ]);
+
+              connection.query(insertOngoing, [values], (err) => {
+                if (err) {
+                  console.error("Error inserting into ongoing_exam:", err);
+                }
+              });
+            }
+          });
+        });
+
+        // Respond after assigning exams (don’t wait for all queries to finish to keep it simple)
+        res.json({ success: true, message: "Student added and exams assigned" });
+      });
+    });
+  }
+);
+
+
+
 
 //Classrooom creation done by teacher
 router.post("/teacher/:teacherId/manageClassroom/createClassroom/addstudentstoclass",(req,res)=>{
