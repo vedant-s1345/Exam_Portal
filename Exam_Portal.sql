@@ -273,10 +273,6 @@ INSERT INTO `teacher` VALUES ('T001','chaitanya_deore','chaitanya1234','INACTIVE
 UNLOCK TABLES;
 
 --
--- Dumping events for database 'exam_portal'
---
-
---
 -- Dumping routines for database 'exam_portal'
 --
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -289,4 +285,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-09-15  1:54:44
+-- Dump completed on 2025-09-15  2:35:10

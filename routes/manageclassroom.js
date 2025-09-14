@@ -109,29 +109,6 @@ router.post(
 
     data.forEach((row) => {
       const studentId = row.PRN; // 👈 pick from PRN column only
-
-    //   if (studentId) {
-    //     // Verify student exists in student table
-    //     const checkStudent = `SELECT studentId FROM student WHERE studentId = ?`;
-    //     connection.query(checkStudent, [studentId], (err, results) => {
-    //       if (err) {
-    //         console.error("❌ Error checking student:", err);
-    //         return;
-    //       }
-
-    //       if (results.length > 0) {
-    //         // Student exists, insert into classroom
-    //         const insertQuery = `INSERT INTO classroom (classroomId, studentId) VALUES (?, ?)`;
-    //         connection.query(insertQuery, [classroomId, studentId], (err2) => {
-    //           if (err2 && err2.code !== "ER_DUP_ENTRY") {
-    //             console.error("❌ Insert error:", err2);
-    //           }
-    //         });
-    //       } else {
-    //         console.log(`⚠️ Student with PRN ${studentId} not found in student table`);
-    //       }
-    //     });
-    //   }
         if(studentId){
             const insertquery = `INSERT INTO classroom(classroomId, studentId) VALUES(?,?)`;
             connection.query(insertquery, [classroomId, studentId], (err2) => {
@@ -271,14 +248,61 @@ router.get("/teacher/:teacherId/manageClassroom/:classroomId/viewstudents", (req
     });
 });
 
-//delete classroom by teacher
+// delete classroom by teacher
 router.post("/teacher/:teacherId/manageClassroom/:classroomId/deleteclassroom", (req, res) => {
     const { teacherId, classroomId } = req.params;
 
-    let sql = `DELETE FROM manageclassroom WHERE classroomId = ? AND teacherId = ?`;
-    connection.query(sql, [classroomId, teacherId], (err, result) => {
+    // Step 1: Get all examIds related to this classroom
+    let getExamsSql = `SELECT examId FROM exam WHERE classroomId = ?`;
+    connection.query(getExamsSql, [classroomId], (err, exams) => {
         if (err) throw err;
-        res.redirect(`/teacher/${teacherId}/manageClassroom`);
+
+        let examIds = exams.map(e => e.examId);
+
+        if (examIds.length > 0) {
+            // Step 2: Delete related ongoing_exams
+            let delOngoing = `DELETE FROM ongoing_exam WHERE examId IN (?)`;
+            connection.query(delOngoing, [examIds], (err) => {
+                if (err) throw err;
+
+                // Step 3: Delete related questions
+                let delQuestions = `DELETE FROM questions WHERE examId IN (?)`;
+                connection.query(delQuestions, [examIds], (err) => {
+                    if (err) throw err;
+
+                    // Step 4: Delete exams
+                    let delExams = `DELETE FROM exam WHERE classroomId = ?`;
+                    connection.query(delExams, [classroomId], (err) => {
+                        if (err) throw err;
+
+                        // Step 5: Delete classroom
+                        let delClassroom = `DELETE FROM classroom WHERE classroomId = ?`;
+                        connection.query(delClassroom, [classroomId], (err) => {
+                            if (err) throw err;
+
+                            // Step 6: Delete manageclassroom record
+                            let delManage = `DELETE FROM manageclassroom WHERE classroomId = ? AND teacherId = ?`;
+                            connection.query(delManage, [classroomId, teacherId], (err) => {
+                                if (err) throw err;
+                                res.redirect(`/teacher/${teacherId}/manageClassroom`);
+                            });
+                        });
+                    });
+                });
+            });
+        } else {
+            // If no exams, just delete classroom and manageclassroom
+            let delClassroom = `DELETE FROM classroom WHERE classroomId = ?`;
+            connection.query(delClassroom, [classroomId], (err) => {
+                if (err) throw err;
+
+                let delManage = `DELETE FROM manageclassroom WHERE classroomId = ? AND teacherId = ?`;
+                connection.query(delManage, [classroomId, teacherId], (err) => {
+                    if (err) throw err;
+                    res.redirect(`/teacher/${teacherId}/manageClassroom`);
+                });
+            });
+        }
     });
 });
 
