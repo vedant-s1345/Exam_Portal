@@ -109,6 +109,37 @@ LOCK TABLES `manageclassroom` WRITE;
 /*!40000 ALTER TABLE `manageclassroom` DISABLE KEYS */;
 /*!40000 ALTER TABLE `manageclassroom` ENABLE KEYS */;
 UNLOCK TABLES;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `after_manageclassroom_delete` AFTER DELETE ON `manageclassroom` FOR EACH ROW BEGIN
+    -- Delete ongoing exam records related to the classroom's exams
+    DELETE FROM ongoing_exam 
+    WHERE examId IN (SELECT examId FROM exam WHERE classroomId = OLD.classroomId);
+
+    -- Delete all questions of those exams
+    DELETE FROM questions 
+    WHERE examId IN (SELECT examId FROM exam WHERE classroomId = OLD.classroomId);
+
+    -- Delete exams of that classroom
+    DELETE FROM exam 
+    WHERE classroomId = OLD.classroomId;
+
+    -- Finally delete classroom
+    DELETE FROM classroom 
+    WHERE classroomId = OLD.classroomId;
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
 
 --
 -- Table structure for table `ongoing_exam`
@@ -162,6 +193,33 @@ LOCK TABLES `questions` WRITE;
 /*!40000 ALTER TABLE `questions` DISABLE KEYS */;
 /*!40000 ALTER TABLE `questions` ENABLE KEYS */;
 UNLOCK TABLES;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `insert_into_ongoing_exam_after_question_insert` AFTER INSERT ON `questions` FOR EACH ROW BEGIN
+    DECLARE classroom_id VARCHAR(255);
+    DECLARE exam_id VARCHAR(255);
+    SET exam_id = NEW.examId;
+    SELECT classroomId INTO classroom_id
+    FROM exam
+    WHERE examId = exam_id;
+    INSERT INTO ongoing_exam (studentId, examId, questionId, status, result)
+    SELECT studentId, exam_id, NEW.questionId, 'Not Attempted', NULL
+    FROM classroom
+    WHERE classroomId = classroom_id;
+
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
 
 --
 -- Table structure for table `student`
@@ -213,6 +271,14 @@ LOCK TABLES `teacher` WRITE;
 INSERT INTO `teacher` VALUES ('T001','chaitanya_deore','chaitanya1234','INACTIVE');
 /*!40000 ALTER TABLE `teacher` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Dumping events for database 'exam_portal'
+--
+
+--
+-- Dumping routines for database 'exam_portal'
+--
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -223,4 +289,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-09-14 15:26:57
+-- Dump completed on 2025-09-15  1:54:44
