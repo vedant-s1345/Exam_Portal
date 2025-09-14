@@ -9,7 +9,7 @@ router.get("/teacher_login",(req,res)=>{
 
 router.post("/teacher_login", (req, res) => {
     const { username, password } = req.body;
-    let q = `SELECT * FROM Teacher WHERE username = ?`;
+    let q = `SELECT * FROM teacher WHERE username = ?`;
 
     connection.query(q, [username], (err, result) => {
         if (err) throw err;
