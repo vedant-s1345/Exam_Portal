@@ -34,7 +34,7 @@ router.post("/teacher/:teacherId/manageClassroom",(req,res)=>{
         connection.query(get_teacher,[teacherId],(err,result_teacher)=>{
             if (err) throw err;
             if (result_teacher.length>0){
-                res.render("manage_classroom",{teacher : result_teacher[0], classrooms : result_classroom});
+                res.render("manage_Classroom",{teacher : result_teacher[0], classrooms : result_classroom});
             }
         })
     })
