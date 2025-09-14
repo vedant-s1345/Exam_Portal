@@ -1,10 +1,10 @@
 const mysql = require('mysql2');
 
 const connection = mysql.createConnection({
-    host : 'localhost',
-    user : 'root',
+    host : 'examportal-db.ca76um4623rv.us-east-1.rds.amazonaws.com',
+    user : 'admin',
     database : 'exam_portal',
-    password : 'pass123'
+    password : 'Chaitanya999*'
 });
 
 module.exports = connection;
