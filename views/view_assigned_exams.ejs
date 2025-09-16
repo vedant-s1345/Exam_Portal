@@ -144,6 +144,7 @@
           <th>Duration</th>
           <th>Status</th>
           <th>Result</th>
+          <th>Download Result</th>
         </tr>
       </thead>
       <tbody>
@@ -158,6 +159,11 @@
             <td>
               <form method="post" action="/teacher/<%= teacherId %>/manageClassroom/<%= classroomId %>/<%= exam.examId %>/viewResult">
                 <button type="submit"><i class="fas fa-eye"></i> View Result</button>
+              </form>
+            </td>
+            <td>
+              <form method="get" action="/teacher/<%= teacherId %>/manageClassroom/<%= classroomId %>/<%= exam.examId %>/downloadResult">
+                <button type="submit"><i class="fas fa-file-excel"></i> Download</button>
               </form>
             </td>
           </tr>

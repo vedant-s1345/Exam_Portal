@@ -226,12 +226,21 @@
             }
         });
 
-        const minWidth = 1700; 
-        const minHeight = 700; 
+        const initialWidth = window.innerWidth;
+        const initialHeight = window.innerHeight;
+
         let resizeWarningShown = false;
 
         window.addEventListener("resize", function () {
-            if (window.innerWidth < minWidth || window.innerHeight < minHeight) {
+            const currentWidth = window.innerWidth;
+            const currentHeight = window.innerHeight;
+
+            // Allow small tolerance (e.g., 50px) to avoid false alerts
+            const tolerance = 50; 
+
+            if (Math.abs(currentWidth - initialWidth) > tolerance || 
+                Math.abs(currentHeight - initialHeight) > tolerance) {
+                
                 if (!resizeWarningShown) {
                     resizeWarningShown = true;
                     alert("Warning! Screen resizing or split-screen is not allowed during the exam.");
@@ -241,7 +250,6 @@
                 }
             }
         });
-
         updateQuestion();
     </script>
 </body>

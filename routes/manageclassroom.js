@@ -61,7 +61,51 @@ router.post("/teacher/:teacherId/manageClassroom/:classroomId/:examId/viewResult
         console.log(results);
         res.render("view_result",{results});
     })
-})
+});
+
+const ExcelJS = require("exceljs");
+
+// Download Exam Result
+router.get("/teacher/:teacherId/manageClassroom/:classroomId/:examId/downloadResult", (req, res) => {
+    const { examId } = req.params;
+
+    const query = `SELECT studentId, result FROM exam_result WHERE examId = ?`;
+
+    connection.query(query, [examId], async (err, results) => {
+        if (err) throw err;
+
+        const workbook = new ExcelJS.Workbook();
+        const worksheet = workbook.addWorksheet("Exam Results");
+
+        worksheet.columns = [
+            { header: "Student ID", key: "studentId", width: 20 },
+            { header: "Result", key: "result", width: 15 }
+        ];
+
+        results.forEach(row => {
+            worksheet.addRow({
+                studentId: row.studentId,
+                result: row.result
+            });
+        });
+
+
+        const fileName = `exam_${examId}_results.xlsx`;
+
+        res.setHeader(
+            "Content-Type",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        );
+        res.setHeader(
+            "Content-Disposition",
+            `attachment; filename=${fileName}`
+        );
+
+        await workbook.xlsx.write(res);
+        res.end();
+    });
+});
+
 
 //creating new classroom by teacher
 router.post("/teacher/:teacherId/manageClassroom/createClassroom",(req,res)=>{
