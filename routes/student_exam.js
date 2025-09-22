@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const connection = require('../db');
+const nodemailer = require("nodemailer");
 
 //Student click on give exam button to go to guidelines page
 router.post("/student/:studentId/:examId/giveexam",(req,res)=>{
@@ -31,26 +32,75 @@ router.post("/student/:studentId/:examId/startexam",(req,res)=>{
     })
 });
 
+
+//submit the exam
 router.post("/student/:studentId/:examId/submitexam", (req, res) => {
     const { studentId, examId } = req.params;
     const { score } = req.body;
+    if (!Number.isInteger(Number(score))) {
+        console.log("Invalid score received:", score);
+        return res.redirect(`/student/${studentId}`);
+    }
+
     let update_score_query = `UPDATE ongoing_exam SET result = ? , status = "completed" WHERE studentId = ? AND examId = ?`;
     let insert_result = `INSERT INTO exam_result(examId,studentId,result) VALUE(?,?,?)`;
-    let delete_duplicate = `DELETE FROM exam_result WHERE result IS NULL `;
+    let delete_duplicate = `DELETE FROM exam_result WHERE result IS NULL`;
+    let get_email_query = `SELECT email, username FROM student WHERE studentId = ?`;
 
-    connection.query(update_score_query, [score, studentId, examId], (err, result) => {
+    connection.query(update_score_query, [score, studentId, examId], (err) => {
         if (err) {
             console.error(err);
+            return res.status(500).send("Error updating score");
         }
-        connection.query(insert_result,[examId,studentId,score],(err,result_inserted)=>{
-            if (err) throw err;
-            connection.query(delete_duplicate,(err,result_deleted)=>{
-                res.redirect(`/student/${studentId}`);
-            })
-            
-        })
+        connection.query(insert_result, [examId, studentId, score], (err) => {
+            if (err) {
+                console.error(err);
+                return res.status(500).send("Error inserting result");
+            }
+            connection.query(delete_duplicate, (err) => {
+                if (err) console.error(err);
+
+                connection.query(get_email_query, [studentId], (err, rows) => {
+                    if (err) {
+                        console.error(err);
+                        return res.redirect(`/student/${studentId}`);
+                    }
+
+                    if (rows.length > 0) {
+                        const { email, username } = rows[0];
+
+                        let transporter = nodemailer.createTransport({
+                            service: "gmail",
+                            auth: {
+                                user: "deorechaitanya00@gmail.com",
+                                pass: ""   //enter passkey
+                            }
+                        });
+
+                        let mailOptions = {
+                            from: "deorechaitanya00@gmail.com",
+                            to: email,
+                            subject: "Exam Result Notification",
+                            text: `Hello ${username},\n\nYour result for exam ${examId} is ${score}.\n\nRegards,\nExam Portal`
+                        };
+
+                        transporter.sendMail(mailOptions, (error, info) => {
+                            if (error) {
+                                console.error("Error sending email:", error);
+                            } else {
+                                console.log("Email sent:", info.response);
+                            }
+                            res.redirect(`/student/${studentId}`);
+                        });
+                    } else {
+                        res.redirect(`/student/${studentId}`);
+                    }
+                });
+            });
+        });
     });
 });
+
 
 
 module.exports = router;
