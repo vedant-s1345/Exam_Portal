@@ -8,10 +8,10 @@ router.get("/student_login",(req,res)=>{
 });
 
 router.post("/student_login", (req, res) => {
-    const { username, password } = req.body;
-    let q = `SELECT * FROM student WHERE username = ?`; 
+    const { email, password } = req.body;
+    let q = `SELECT * FROM student WHERE email = ?`; 
 
-    connection.query(q, [username], (err, result) => {
+    connection.query(q, [email], (err, result) => {
         if (err) throw err;
 
         if (result.length > 0) {
@@ -39,16 +39,16 @@ router.get("/student_signup",(req,res)=>{
 });
 
 router.post("/student_signup",(req,res)=>{
-    const {studentId,username,password} = req.body;
+    const {studentId,username,email,password} = req.body;
     let removeduplicate = `DELETE FROM student WHERE studentId = ?`;
-    let q = `INSERT INTO student(studentId,username, password,status) VALUES(?,?,?,"INACTIVE") `;
+    let q = `INSERT INTO student(studentId,username, password,status,email) VALUES(?,?,?,"INACTIVE",?) `;
     try{
         connection.query(removeduplicate, [studentId],(err,res)=>{
             if(err){
                 console.log("Student does not exist previously.");
             }
         });
-        connection.query(q,[studentId,username,password],()=>{
+        connection.query(q,[studentId,username,password,email],()=>{
             res.redirect("/student_login");
         });
     }catch(err){

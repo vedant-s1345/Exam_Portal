@@ -8,10 +8,10 @@ router.get("/teacher_login",(req,res)=>{
 });
 
 router.post("/teacher_login", (req, res) => {
-    const { username, password } = req.body;
-    let q = `SELECT * FROM teacher WHERE username = ?`;
+    const { email, password } = req.body;
+    let q = `SELECT * FROM teacher WHERE email = ?`;
 
-    connection.query(q, [username], (err, result) => {
+    connection.query(q, [email], (err, result) => {
         if (err) throw err;
 
         if (result.length > 0) {
@@ -33,16 +33,16 @@ router.get("/teacher_signup",(req,res)=>{
 });
 
 router.post("/teacher_signup",(req,res)=>{
-    let {teacherId,username,password} = req.body;
+    let {teacherId,username,email,password} = req.body;
     let removeduplicate = `DELETE FROM teacher WHERE teacherId = ?`;
-    let q = `INSERT INTO teacher(teacherId,username, password, status) VALUES(?,?,?, "INACTIVE") `;
+    let q = `INSERT INTO teacher(teacherId,username, password, status,email) VALUES(?,?,?, "INACTIVE",?) `;
     try{
         connection.query(removeduplicate, [teacherId],(err,res)=>{
             if(err){
                 console.log("Teacher does not exist previously.");
             }
         });
-        connection.query(q,[teacherId,username,password],()=>{
+        connection.query(q,[teacherId,username,password,email],()=>{
             res.render("teacher_login",{message : "Login Again"});
         });
     }catch(err){
