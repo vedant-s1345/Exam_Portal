@@ -25,7 +25,7 @@ DROP TABLE IF EXISTS `classroom`;
 CREATE TABLE `classroom` (
   `classroomId` varchar(50) DEFAULT NULL,
   `studentId` varchar(50) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -53,7 +53,7 @@ CREATE TABLE `exam` (
   `marks` int DEFAULT NULL,
   `duration` varchar(10) DEFAULT NULL,
   `status_of_exam` varchar(50) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -76,7 +76,7 @@ CREATE TABLE `exam_result` (
   `examId` varchar(25) DEFAULT NULL,
   `studentId` varchar(25) DEFAULT NULL,
   `result` int DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -98,7 +98,7 @@ DROP TABLE IF EXISTS `manageclassroom`;
 CREATE TABLE `manageclassroom` (
   `teacherId` varchar(10) NOT NULL,
   `classroomId` varchar(10) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -114,7 +114,7 @@ UNLOCK TABLES;
 /*!50003 SET @saved_col_connection = @@collation_connection */ ;
 /*!50003 SET character_set_client  = utf8mb4 */ ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
@@ -125,6 +125,9 @@ DELIMITER ;;
 
     -- Delete all questions of those exams
     DELETE FROM questions 
+    WHERE examId IN (SELECT examId FROM exam WHERE classroomId = OLD.classroomId);
+    
+    DELETE FROM exam_result 
     WHERE examId IN (SELECT examId FROM exam WHERE classroomId = OLD.classroomId);
 
     -- Delete exams of that classroom
@@ -154,7 +157,7 @@ CREATE TABLE `ongoing_exam` (
   `questionId` varchar(25) NOT NULL,
   `status` varchar(25) NOT NULL,
   `result` varchar(25) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -182,7 +185,7 @@ CREATE TABLE `questions` (
   `optionC` text NOT NULL,
   `optionD` text NOT NULL,
   `correct_answer` varchar(1) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -198,22 +201,16 @@ UNLOCK TABLES;
 /*!50003 SET @saved_col_connection = @@collation_connection */ ;
 /*!50003 SET character_set_client  = utf8mb4 */ ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
 /*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `insert_into_ongoing_exam_after_question_insert` AFTER INSERT ON `questions` FOR EACH ROW BEGIN
-    DECLARE classroom_id VARCHAR(255);
-    DECLARE exam_id VARCHAR(255);
-    SET exam_id = NEW.examId;
-    SELECT classroomId INTO classroom_id
-    FROM exam
-    WHERE examId = exam_id;
     INSERT INTO ongoing_exam (studentId, examId, questionId, status, result)
-    SELECT studentId, exam_id, NEW.questionId, 'Not Attempted', NULL
-    FROM classroom
-    WHERE classroomId = classroom_id;
-
+    SELECT c.studentId, e.examId, NEW.questionId, 'Not Attempted', NULL
+    FROM exam e
+    JOIN classroom c ON c.classroomId = e.classroomId
+    WHERE e.examId = NEW.examId;
 END */;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -232,8 +229,9 @@ CREATE TABLE `student` (
   `studentId` varchar(50) DEFAULT NULL,
   `username` varchar(50) DEFAULT NULL,
   `password` varchar(50) DEFAULT NULL,
-  `status` varchar(20) DEFAULT 'INACTIVE'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+  `status` varchar(20) DEFAULT 'INACTIVE',
+  `email` varchar(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -242,7 +240,7 @@ CREATE TABLE `student` (
 
 LOCK TABLES `student` WRITE;
 /*!40000 ALTER TABLE `student` DISABLE KEYS */;
-INSERT INTO `student` VALUES ('123B1F001','Arpita_Patki','arpita1234','INACTIVE'),('123B1F006','Shreedhar_Bargaje','shreedhar1234','INACTIVE'),('123B1F048','Kinjal-Heda','kinjal1234','INACTIVE'),('123B1F010','Aditya Bhoye','123B1F010','INACTIVE'),('123B1F021','Shreyash Desai','123B1F021','INACTIVE'),('123B1F022','Varad','123B1F022','INACTIVE'),('123B1F009','Shivanjali','123B1F009','INACTIVE'),('123B1F019','Aditya Deore','123B1F019','INACTIVE'),('123B1F005','Suraj Bahirwade','123B1F005','INACTIVE'),('123B1F002','Atharva','123B1F002','INACTIVE'),('123B1F003','Piyush','123B1F003','INACTIVE');
+INSERT INTO `student` VALUES ('123B1F001','Arpita Patki','123B1F001','INACTIVE','arpita.patki23@pccoepune.org'),('123B1F020','ChaitanyaDeore','123B1F020','INACTIVE','deorechaitanya00@gmail.com');
 /*!40000 ALTER TABLE `student` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -258,8 +256,9 @@ CREATE TABLE `teacher` (
   `username` varchar(50) NOT NULL,
   `password` varchar(50) NOT NULL,
   `status` varchar(20) DEFAULT 'INACTIVE',
+  `email` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`teacherId`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -268,9 +267,13 @@ CREATE TABLE `teacher` (
 
 LOCK TABLES `teacher` WRITE;
 /*!40000 ALTER TABLE `teacher` DISABLE KEYS */;
-INSERT INTO `teacher` VALUES ('T001','chaitanya_deore','chaitanya1234','INACTIVE');
+INSERT INTO `teacher` VALUES ('123B1F020','ChaitanyaDeore','123B1F020','INACTIVE','deorechaitanya00@gmail.com');
 /*!40000 ALTER TABLE `teacher` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Dumping events for database 'exam_portal'
+--
 
 --
 -- Dumping routines for database 'exam_portal'
@@ -285,4 +288,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-09-15  2:35:10
+-- Dump completed on 2025-10-01 15:58:16

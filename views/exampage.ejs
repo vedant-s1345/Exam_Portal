@@ -77,14 +77,13 @@
 <body>
     <header>Online Exam Portal</header>
 
-    <h4 id="heading">Exam: <%= exam.subject %></h4>
-    
+    <h4 id="heading">Exam:<%= exam.subject %></h4>
     <div class="timer">
         <span>Clock : </span><span id="hours">00</span>:<span id="minutes">00</span>:<span id="seconds">00</span>
     </div>
 
     <div id="question-container">
-        <h2>Question <span id="question-number"></span> of <%= questions.length %></h2>
+        <h2>Question <span id="question-number"></span> of <%= questions.length %> (ID: <span id="question-id"></span>)</h2>
         <p id="question-text"></p>
 
         <div id="options"></div>
@@ -101,13 +100,15 @@
     </form>
 
     <script>
+
         let duration = "<%= exam.duration %>"; 
-        let questions = JSON.parse('<%- JSON.stringify(questions) %>'); 
+        let questions = <%- JSON.stringify(questions) %>;
         let studentId = "<%= studentId %>";
         let examId = "<%= examId %>";
 
         let index = 0;
         let userAnswers = new Array(questions.length).fill(null);
+        document.getElementById('question-id').textContent = questions[index].questionId;
 
         function convertToSeconds(duration) {
             const [hours, minutes, seconds] = duration.split(':').map(Number);

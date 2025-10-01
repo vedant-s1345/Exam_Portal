@@ -15,21 +15,38 @@ router.post("/student/:studentId/:examId/giveexam",(req,res)=>{
 });
 
 //students click on start exam button to go on exam page
-router.post("/student/:studentId/:examId/startexam",(req,res)=>{
-    const {studentId,examId} = req.params;
-    let get_exam_details = `SELECT * FROM exam WHERE examId = ?`;
-    let update_ongoing_exam = `UPDATE ongoing_exam SET status = "not completed" WHERE studentId = ? AND examId = ?`;
-    let get_questions = `SELECT * FROM questions WHERE examId = ?`;
-    connection.query(get_questions,[examId],(err,result_questions)=>{
-        if(err) throw err;
-        connection.query(update_ongoing_exam,[studentId,examId],(err,result_updated)=>{
-            if (err) throw err;
-            connection.query(get_exam_details,[examId],(err,result_exam_details)=>{
-                exam = result_exam_details[0];
-                res.render("exampage",{questions : result_questions,exam,studentId,examId});
-            })
-        })
-    })
+router.post("/student/:studentId/:examId/startexam", async (req, res) => {
+    const { studentId, examId } = req.params;
+
+    try {
+        // Fetch questions
+        const [questions] = await connection.promise().query(
+            "SELECT * FROM questions WHERE examId = ?", [examId]
+        );
+
+        // Update ongoing_exam status
+        await connection.promise().query(
+            "UPDATE ongoing_exam SET status = 'not completed' WHERE studentId = ? AND examId = ?", 
+            [studentId, examId]
+        );
+
+        // Fetch exam details
+        const [examResult] = await connection.promise().query(
+            "SELECT * FROM exam WHERE examId = ?", [examId]
+        );
+
+        if (!examResult.length) {
+            return res.send("Exam not found!");
+        }
+
+        const exam = examResult[0];
+        // Render page
+        res.render("exampage", { questions, exam, studentId, examId });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).send("Server error");
+    }
 });
 
 
@@ -73,7 +90,7 @@ router.post("/student/:studentId/:examId/submitexam", (req, res) => {
                             service: "gmail",
                             auth: {
                                 user: "deorechaitanya00@gmail.com",
-                                pass: ""   //enter passkey
+                                pass: "jeue wnbs hdmc zzwy"   //enter passkey
                             }
                         });
 
