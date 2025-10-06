@@ -90,7 +90,7 @@ router.post("/student/:studentId/:examId/submitexam", (req, res) => {
                             service: "gmail",
                             auth: {
                                 user: "deorechaitanya00@gmail.com",
-                                pass: "jeue wnbs hdmc zzwy"   //enter passkey
+                                pass: ""   //enter passkey
                             }
                         });
 
