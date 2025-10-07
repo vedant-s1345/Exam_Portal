@@ -4,154 +4,105 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Sign Up</title>
-
     <style>
-        /* Background design */
         body {
-            margin: 0;
-            font-family: "Poppins", sans-serif;
+            font-family: Arial, sans-serif;
+            background-color: #f7f3f1;
             background-image: url("/images/img2.avif");
             background-size: cover;
             background-repeat: no-repeat;
-            height: 100vh;
             display: flex;
-            justify-content: center;
+            justify-content: center; /* Centered form */
             align-items: center;
-            animation: fadeInBody 1s ease-in-out;
+            height: 100vh;
+            margin: 0;
+            padding-right: 10%; /* Optional offset from right */
         }
 
-        @keyframes fadeInBody {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        /* Main signup card */
         .container {
-            background: rgba(255, 255, 255, 0.9);
-            padding: 40px 50px;
-            border-radius: 20px;
-            box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.25);
-            width: 380px;
+            background: rgba(243, 238, 195, 0.9); /* Semi-transparent */
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            width: 350px;
             text-align: center;
-            animation: slideUp 0.9s ease-in-out;
+            animation: fadeIn 1s ease-in-out;
         }
 
-        @keyframes slideUp {
+        @keyframes fadeIn {
             from {
-                transform: translateY(40px);
                 opacity: 0;
+                transform: translateX(30px);
             }
             to {
-                transform: translateY(0);
                 opacity: 1;
+                transform: translateX(0);
             }
         }
 
         h2 {
-            font-size: 28px;
-            color: #004aad;
-            margin-bottom: 25px;
-            letter-spacing: 1px;
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 24px;
         }
 
-        /* Floating input fields */
-        .input-group {
-            position: relative;
-            margin-bottom: 25px;
+        label {
+            display: block;
             text-align: left;
+            margin: 10px 0 5px;
+            font-weight: bold;
+            font-size: 18px;
         }
 
-        .input-group input {
+        input {
             width: 100%;
-            padding: 10px 5px;
-            border: none;
-            border-bottom: 2px solid #999;
-            background: transparent;
+            padding: 10px;
+            margin-bottom: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #28a745;
             outline: none;
-            font-size: 16px;
-            transition: border-color 0.3s ease;
+            box-shadow: 0 0 5px rgba(40, 167, 69, 0.5);
         }
 
-        .input-group label {
-            position: absolute;
-            top: 10px;
-            left: 5px;
-            color: #666;
-            pointer-events: none;
-            transition: 0.3s ease;
-        }
-
-        .input-group input:focus {
-            border-bottom: 2px solid #004aad;
-        }
-
-        .input-group input:focus + label,
-        .input-group input:valid + label {
-            top: -10px;
-            left: 0;
-            color: #004aad;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        /* Buttons */
         button {
-            background-color: #004aad;
+            background-color: #28a745;
             color: white;
-            padding: 12px 35px;
+            padding: 12px;
             border: none;
-            border-radius: 10px;
-            font-size: 17px;
-            cursor: pointer;
             width: 100%;
-            transition: all 0.3s ease-in-out;
-            box-shadow: 0px 5px 10px rgba(0,0,0,0.15);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: 0.3s;
         }
 
         button:hover {
-            background-color: #006ce0;
-            transform: translateY(-3px);
-            box-shadow: 0px 8px 20px rgba(0,0,0,0.25);
-        }
-
-        button:active {
-            transform: translateY(3px);
-            box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
-        }
-
-        /* Responsive */
-        @media (max-width: 480px) {
-            .container {
-                width: 90%;
-                padding: 30px;
-            }
+            background-color: #218838;
+            transform: scale(1.05);
         }
     </style>
 </head>
-
 <body>
     <div class="container">
         <h2>Student Sign Up</h2>
         <form action="/student_signup" method="POST">
-            <div class="input-group">
-                <input type="text" name="studentId" required>
-                <label for="studentId">Student ID</label>
-            </div>
+            <label for="studentId">ID:</label>
+            <input type="text" id="studentId" name="studentId" required>
 
-            <div class="input-group">
-                <input type="text" name="username" required>
-                <label for="username">Username</label>
-            </div>
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username" required>
 
-            <div class="input-group">
-                <input type="email" name="email" required>
-                <label for="email">Email</label>
-            </div>
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required>
 
-            <div class="input-group">
-                <input type="password" name="password" required>
-                <label for="password">Password</label>
-            </div>
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required>
 
             <button type="submit">Sign Up</button>
         </form>

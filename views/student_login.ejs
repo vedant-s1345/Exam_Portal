@@ -18,138 +18,91 @@
         window.onunload = function(){null;}
     </script>
     <style>
-        /* Background with gradient and smooth fade */
-        body {
-            margin: 0;
-            font-family: "Poppins", sans-serif;
-            background: linear-gradient(135deg, #007bff, #00c6ff);
-            height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            animation: fadeInBody 1.2s ease-in-out;
-        }
-
-        @keyframes fadeInBody {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        /* Outer card */
         #outer {
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 20px;
-            box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.2);
-            padding: 40px 50px;
-            width: 380px;
+            height: auto;
+            width: 400px;
             text-align: center;
-            animation: slideIn 1s ease-in-out;
-        }
-
-        @keyframes slideIn {
-            from {
-                transform: translateY(-30px);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-
-        h2 {
-            font-size: 28px;
-            color: #004aad;
-            margin-bottom: 30px;
-        }
-
-        /* Floating input style */
-        .input-group {
-            position: relative;
-            margin-bottom: 25px;
-            text-align: left;
-        }
-
-        .input-group input {
-            width: 100%;
-            padding: 10px 5px;
-            border: none;
-            border-bottom: 2px solid #aaa;
-            outline: none;
-            font-size: 16px;
-            background: transparent;
-            transition: 0.3s ease;
-        }
-
-        .input-group label {
-            position: absolute;
-            top: 10px;
-            left: 5px;
-            color: #777;
-            pointer-events: none;
-            transition: 0.3s ease;
-            font-size: 16px;
-        }
-
-        .input-group input:focus {
-            border-bottom: 2px solid #007bff;
-        }
-
-        .input-group input:focus + label,
-        .input-group input:valid + label {
-            top: -10px;
-            left: 0;
-            color: #007bff;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        /* Button design */
-        button {
+            position: fixed;
+            top: 30%;
+            left: 34%;
             border-radius: 10px;
-            background-color: #007bff;
-            color: white;
-            border: none;
-            font-size: 17px;
-            padding: 10px 35px;
-            margin: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease-in-out;
-            box-shadow: 0px 5px 10px rgba(0,0,0,0.15);
+            background-color: rgba(0, 89, 255, 0.2);
+            z-index: 3;
+            padding: 40px 30px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
         }
 
         button:hover {
-            background-color: #0056b3;
-            transform: translateY(-3px);
-            box-shadow: 0px 8px 20px rgba(0,0,0,0.25);
+            background-color: #008CBA;
+            color: white;
         }
 
         button:active {
-            transform: translateY(3px);
-            box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+            transform: translateY(5px);
+            box-shadow: 0px 0px 8px rgb(45, 44, 44);
         }
 
-        /* Responsive */
-        @media (max-width: 480px) {
-            #outer {
-                width: 90%;
-                padding: 30px;
-            }
+        button {
+            border-radius: 10px;
+            background-color: white;
+            color: #008CBA;
+            border: 2px solid #008CBA;
+            font-size: 17px;
+            padding: 10px 35px;
+            margin: 10px 8px;
+            transition-duration: 0.4s;
+            cursor: pointer;
+        }
+
+        label {
+            font-size: 20px;
+            font-family: Verdana, Geneva, Tahoma, sans-serif;
+            display: block;
+            text-align: left;
+            margin-top: 20px;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            font-size: 30px;
+            font-family: Verdana, Geneva, Tahoma, sans-serif;
+            margin-bottom: 20px;
+        }
+
+        body {
+            background-image: url("/images/bg_s_1.jpg");
+            background-size: cover;
+            background-repeat: no-repeat;
+        }
+
+        input {
+            border: none;
+            border-bottom: 2px solid black;
+            outline: none;
+            width: 90%;
+            padding: 8px;
+            font-size: 16px;
+            margin-bottom: 15px;
+            transition: border-bottom 0.3s ease-in-out;
+            background: transparent;
+        }
+
+        input:focus {
+            border-bottom: 2px solid blue;
         }
     </style>
 </head>
 <body>
     <div id="outer">
-        <h2>Student Login</h2>
+        <div id="inner1" class="inner"><h2>Student Login</h2></div>
         <form action="/student_login" method="POST">
-            <div class="input-group">
-                <input type="email" name="email" required>
-                <label for="email">Email</label>
-            </div>
-            <div class="input-group">
-                <input type="password" name="password" required>
-                <label for="password">Password</label>
-            </div>
+            <label for="email">Email:</label>
+            <input type="email" name="email" required>
+
+            <label for="password">Password:</label>
+            <input type="password" name="password" required>
+
+            <br><br>
             <button type="submit">Login</button>
             <button type="button" onclick="redirectTo('student_signup')">Sign Up</button>
         </form>
