@@ -62,6 +62,7 @@ CREATE TABLE `exam` (
 
 LOCK TABLES `exam` WRITE;
 /*!40000 ALTER TABLE `exam` DISABLE KEYS */;
+INSERT INTO `exam` VALUES ('E003','123B1F020','C003','COA',10,10,'00:30:00','not completed');
 /*!40000 ALTER TABLE `exam` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -240,7 +241,7 @@ CREATE TABLE `student` (
 
 LOCK TABLES `student` WRITE;
 /*!40000 ALTER TABLE `student` DISABLE KEYS */;
-INSERT INTO `student` VALUES ('123B1F001','Arpita Patki','123B1F001','INACTIVE','arpita.patki23@pccoepune.org'),('123B1F020','ChaitanyaDeore','123B1F020','INACTIVE','deorechaitanya00@gmail.com');
+INSERT INTO `student` VALUES ('123B1F001','Arpita Patki','123B1F001','INACTIVE','arpita.patki23@pccoepune.org'),('123B1F020','ChaitanyaDeore','123B1F020','INACTIVE','deorechaitanya00@gmail.com'),('123B1F009','Shivanjali','123B1F009','INACTIVE','shivanjali.bhosale23@pccoepune.org');
 /*!40000 ALTER TABLE `student` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -288,4 +289,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-10-01 15:58:16
+-- Dump completed on 2025-10-09 20:11:39
