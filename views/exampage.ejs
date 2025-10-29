@@ -184,8 +184,8 @@
                 }
             }
 
-            // let result = `Your Score: ${score} / ${questions.length}`;
-            let result = `Your Score: 0 / ${questions.length}`;
+            let result = `Your Score: ${score} / ${questions.length}`;
+            // let result = `Your Score: 0 / ${questions.length}`;
             alert(result);
 
             fetch(`/student/${studentId}/${examId}/submitexam`, {
