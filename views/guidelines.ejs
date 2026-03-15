@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exam Guidelines — Exam Portal</title>
+  <link rel="stylesheet" href="/css/portal.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script type="text/javascript">
+    function preventBack(){window.history.forward();}
+    setTimeout("preventBack()",0);
+    window.onunload=function(){null;}
+  </script>
+  <style>
+    .guidelines-layout { display:grid; grid-template-columns:300px 1fr; gap:24px; max-width:1000px; margin:0 auto; padding:32px; }
+    .exam-info-card { position:sticky; top:80px; height:fit-content; }
+    .info-row { display:flex; align-items:center; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border); font-size:13.5px; }
+    .info-row:last-child { border-bottom:none; }
+    .info-row .lbl { color:var(--text-dim); font-size:12.5px; }
+    .info-row .val { font-weight:700; color:var(--text); }
+    .guide-section { margin-bottom:20px; }
+    .guide-section h4 { font-size:13px; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+    .guide-section p { font-size:13.5px; color:var(--text-2); line-height:1.7; background:var(--surface-2); border-left:3px solid var(--accent-mid); padding:12px 16px; border-radius:0 var(--radius-sm) var(--radius-sm) 0; }
+    .resume-banner {
+      background: #fffbeb; border: 1.5px solid var(--gold-mid);
+      border-radius: var(--radius); padding: 14px 16px;
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 16px; font-size: 13.5px; color: var(--gold);
+    }
+    .resume-banner strong { color: var(--text); }
+    @media(max-width:768px){ .guidelines-layout{grid-template-columns:1fr;padding:16px;} .exam-info-card{position:static;} }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-icon"><i class="fas fa-graduation-cap"></i></div>
+      Exam Portal
+    </div>
+    <div class="topbar-right">
+      <div class="user-pill"><span class="dot"></span><%= studentId %></div>
+    </div>
+  </div>
+
+  <div class="guidelines-layout">
+    <!-- Left: Exam Info + Action -->
+    <div>
+      <div class="card exam-info-card">
+        <div style="font-size:11.5px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:16px;">
+          <i class="fas fa-clipboard"></i> &nbsp;Exam Details
+        </div>
+
+        <% if(isResuming) { %>
+          <div class="resume-banner">
+            <i class="fas fa-history" style="font-size:18px;flex-shrink:0;"></i>
+            <div>
+              <strong>Exam in Progress</strong><br>
+              You answered <strong><%= answeredCount %></strong> question<%= answeredCount !== 1 ? 's' : '' %> before. Resume where you left off!
+            </div>
+          </div>
+        <% } %>
+
+        <div class="info-row"><span class="lbl">Exam ID</span><span class="val"><%= exam.examId %></span></div>
+        <div class="info-row"><span class="lbl">Subject</span><span class="val"><%= exam.subject %></span></div>
+        <div class="info-row"><span class="lbl">Questions</span><span class="val"><%= exam.number_of_questions %></span></div>
+        <div class="info-row"><span class="lbl">Total Marks</span><span class="val"><%= exam.marks %></span></div>
+        <div class="info-row"><span class="lbl">Duration</span><span class="val" style="color:var(--gold);"><%= exam.duration %></span></div>
+        <div class="info-row"><span class="lbl">Student</span><span class="val"><%= studentId %></span></div>
+
+        <hr class="divider">
+
+        <% if(!isResuming) { %>
+          <label class="check-label">
+            <input type="checkbox" id="agreement" onchange="conditions_accepted()">
+            <span>I have read and agree to all guidelines and terms.</span>
+          </label>
+        <% } %>
+
+        <form method="post" action="/student/<%= studentId %>/<%= exam.examId %>/startexam" style="margin-top:14px;">
+          <button type="submit" id="starttestbutton" <%= isResuming ? '' : 'disabled' %> class="btn <%= isResuming ? 'btn-gold' : 'btn-primary' %> btn-block btn-lg">
+            <i class="fas fa-<%= isResuming ? 'history' : 'play-circle' %>"></i>
+            <%= isResuming ? 'Resume Exam' : 'Start Exam' %>
+          </button>
+        </form>
+
+        <div class="alert alert-warning mt-2" style="font-size:12px;margin-bottom:0;">
+          <i class="fas fa-exclamation-triangle"></i>
+          Tab switching & screen resize are monitored. Fullscreen is required.
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Guidelines -->
+    <div>
+      <div class="page-title"><%= isResuming ? 'Resuming Your Exam' : 'Exam Guidelines' %></div>
+      <div class="page-subtitle">Please read carefully before you begin.</div>
+
+      <div class="card" style="margin-top:4px;">
+        <div class="guide-section">
+          <h4><i class="fas fa-key"></i> Login & Access</h4>
+          <p>Use your registered credentials only. Sharing login details is strictly prohibited and may lead to disqualification.</p>
+        </div>
+        <div class="guide-section">
+          <h4><i class="fas fa-laptop"></i> System Requirements</h4>
+          <p>Ensure a stable internet connection. Use an updated browser (Chrome or Firefox). The exam runs in fullscreen mode — do not exit fullscreen during the test.</p>
+        </div>
+        <div class="guide-section">
+          <h4><i class="fas fa-shield-alt"></i> Exam Rules</h4>
+          <p>Do not communicate with others. No copying, screenshots, or recording. Tab switching is tracked — 3 violations trigger auto-submission. Screen resizing is also monitored.</p>
+        </div>
+        <div class="guide-section">
+          <h4><i class="fas fa-save"></i> Auto-Save</h4>
+          <p>Your answers are automatically saved every 30 seconds. If your browser crashes or you lose connection, you can resume from where you left off.</p>
+        </div>
+        <div class="guide-section">
+          <h4><i class="fas fa-tools"></i> Technical Issues</h4>
+          <p>Report glitches immediately. No extra time given unless approved. The institution is not liable for device or power failures.</p>
+        </div>
+        <hr class="divider">
+        <div style="font-size:11.5px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:14px;">Terms & Conditions</div>
+        <div class="guide-section">
+          <h4><i class="fas fa-handshake"></i> Integrity</h4>
+          <p>Attempt the exam honestly. Detected malpractice may result in disqualification or disciplinary action.</p>
+        </div>
+        <div class="guide-section">
+          <h4><i class="fas fa-ban"></i> One Attempt Policy</h4>
+          <p>Each student is allowed only one attempt per exam. Once submitted, the exam cannot be retaken.</p>
+        </div>
+        <div class="guide-section">
+          <h4><i class="fas fa-check-circle"></i> Acceptance</h4>
+          <p>By starting the exam, you agree to abide by all the above terms and conditions.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function conditions_accepted(){
+      document.getElementById('starttestbutton').disabled = !document.getElementById('agreement').checked;
+    }
+  </script>
+</body>
+</html>

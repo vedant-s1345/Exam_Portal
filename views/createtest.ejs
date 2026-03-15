@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Exam — Exam Portal</title>
+  <link rel="stylesheet" href="/css/portal.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    @media(max-width:480px){ .form-row{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+  <div class="auth-bg-decor"><div class="circle c1"></div><div class="circle c2"></div></div>
+  <div class="auth-wrapper">
+    <div class="auth-card" style="max-width:500px;">
+      <div class="auth-header">
+        <div class="auth-logo"><i class="fas fa-pen-alt"></i></div>
+        <div class="auth-title">Create an Exam</div>
+        <div class="auth-subtitle">Fill in the details to set up a new test.</div>
+      </div>
+      <form method="post" action="/teacher/<%= teacher.teacherId %>/manageClassroom/<%= classroomId %>/createtest/addtest">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Exam ID</label>
+            <input type="text" name="examId" class="form-control" placeholder="e.g. EXAM001" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subject</label>
+            <input type="text" name="subject" class="form-control" placeholder="e.g. Mathematics" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Teacher ID</label>
+          <input type="text" name="teacherId" class="form-control" value="<%= teacher.teacherId %>" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Classroom ID</label>
+          <input type="text" name="classroomId" class="form-control" value="<%= classroomId %>" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">No. of Questions</label>
+            <input type="number" name="number_of_questions" class="form-control" placeholder="e.g. 20" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Total Marks</label>
+            <input type="number" name="marks" class="form-control" placeholder="e.g. 100" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Duration (HH:MM:SS)</label>
+            <input type="text" name="duration" class="form-control" placeholder="01:00:00" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <input type="text" name="status" class="form-control" placeholder="active / inactive" required>
+          </div>
+        </div>
+        <div class="mt-3">
+          <button type="submit" class="btn btn-primary btn-block btn-lg">
+            <i class="fas fa-plus-circle"></i> Create Exam
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

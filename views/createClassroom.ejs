@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Classroom — Exam Portal</title>
+  <link rel="stylesheet" href="/css/portal.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .auth-logo { background: var(--gold-light); border-color: var(--gold-mid); color: var(--gold); }
+    .auth-bg-decor .c1 { background: var(--gold); }
+  </style>
+</head>
+<body>
+  <div class="auth-bg-decor"><div class="circle c1"></div><div class="circle c2"></div></div>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo"><i class="fas fa-plus-circle"></i></div>
+        <div class="auth-title">Create Classroom</div>
+        <div class="auth-subtitle">Set up a new classroom for your students.</div>
+      </div>
+      <form method="post" action="/teacher/<%= teacherId %>/manageClassroom/createClassroom/addteachertoclassroom">
+        <div class="form-group">
+          <label class="form-label">Teacher ID</label>
+          <input type="text" name="creatingteacherId" class="form-control" placeholder="Your teacher ID" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Classroom ID</label>
+          <input type="text" name="classroomId" class="form-control" placeholder="e.g. CS-2024-A" required>
+        </div>
+        <div class="mt-3">
+          <button type="submit" class="btn btn-gold btn-block btn-lg">
+            <i class="fas fa-chalkboard"></i> Create Classroom
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

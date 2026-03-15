@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Questions — Exam Portal</title>
+  <link rel="stylesheet" href="/css/portal.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+  <div class="auth-bg-decor"><div class="circle c1"></div><div class="circle c2"></div></div>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo" style="background:var(--success-light);border-color:#bbf7d0;color:var(--success);"><i class="fas fa-file-upload"></i></div>
+        <div class="auth-title">Upload Questions</div>
+        <div class="auth-subtitle">Exam: <strong><%= examId %></strong></div>
+      </div>
+      <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i>
+        Upload an <strong>.xlsx</strong> file. Columns: question_text, optionA–D, correct_answer.
+      </div>
+      <form action="/teacher/<%= teacherId %>/manageClassroom/<%= classroomId %>/createtest/uploadQuestions" method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+          <label class="form-label">Excel File (.xlsx)</label>
+          <input type="file" name="file" accept=".xlsx" class="form-control" required>
+          <input type="hidden" name="examId" value="<%= examId %>">
+        </div>
+        <div class="mt-3">
+          <button type="submit" class="btn btn-success btn-block btn-lg">
+            <i class="fas fa-file-upload"></i> Upload Questions
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

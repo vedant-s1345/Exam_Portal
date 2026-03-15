@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exam — <%= exam.subject %></title>
+  <link rel="stylesheet" href="/css/portal.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .save-indicator {
+      font-size: 12px; color: var(--text-muted);
+      display: flex; align-items: center; gap: 5px;
+      transition: var(--transition);
+    }
+    .save-indicator.saving { color: var(--gold); }
+    .save-indicator.saved  { color: var(--success); }
+    .save-indicator.error  { color: var(--danger); }
+    .fullscreen-warning {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 9999; gap: 20px; display: none;
+    }
+    .fullscreen-warning h2 { color: #fff; font-size: 22px; }
+    .fullscreen-warning p  { color: #94a3b8; font-size: 14px; }
+  </style>
+  <script type="text/javascript">
+    function preventBack(){window.history.forward();}
+    setTimeout("preventBack()",0);
+    window.onunload=function(){null;}
+  </script>
+</head>
+<body style="background:var(--bg);">
+
+  <!-- Fullscreen warning overlay -->
+  <div class="fullscreen-warning" id="fsWarning">
+    <div style="font-size:48px;">⚠️</div>
+    <h2>Fullscreen Required</h2>
+    <p>You exited fullscreen. Please return to fullscreen to continue your exam.</p>
+    <button class="btn btn-primary btn-lg" onclick="enterFullscreen()">
+      <i class="fas fa-expand"></i> Return to Fullscreen
+    </button>
+  </div>
+
+  <div class="exam-topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="topbar-brand" style="margin:0;">
+        <div class="brand-icon"><i class="fas fa-graduation-cap"></i></div>
+        <span style="font-size:14px;"><%= exam.subject %></span>
+      </div>
+      <span class="badge badge-accent">
+        Q <span id="question-counter">1</span> of <%= questions.length %>
+      </span>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div class="save-indicator" id="saveIndicator">
+        <i class="fas fa-circle" style="font-size:8px;"></i> Saved
+      </div>
+      <div class="timer-display" id="timer-display">
+        <i class="fas fa-clock"></i>
+        <span id="hours">00</span>:<span id="minutes">00</span>:<span id="seconds">00</span>
+      </div>
+    </div>
+
+    <form method="post" action="/student/<%= studentId %>/<%= examId %>/submitexam" id="submitForm">
+      <input type="hidden" name="answers" id="answers-input">
+      <button type="submit" id="submit-button" class="btn btn-danger">
+        <i class="fas fa-paper-plane"></i> Submit
+      </button>
+    </form>
+  </div>
+
+  <div class="exam-body">
+    <div class="q-panel">
+      <div class="question-card">
+        <div class="question-number">
+          Question <span id="question-number">1</span>
+          <span style="color:var(--text-muted);font-weight:400;margin-left:8px;font-size:11px;">ID: <span id="question-id"></span></span>
+        </div>
+        <div class="question-text" id="question-text"></div>
+        <div class="option-list" id="options"></div>
+      </div>
+
+      <div class="exam-nav">
+        <button id="prev-button" class="btn btn-ghost" disabled>
+          <i class="fas fa-chevron-left"></i> Previous
+        </button>
+        <div style="font-size:13px;color:var(--text-dim);">
+          <span id="answered-count">0</span> / <%= questions.length %> answered
+        </div>
+        <button id="next-button" class="btn btn-secondary">
+          Next <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="q-nav-sidebar">
+      <div class="q-nav-title">Questions</div>
+      <div class="q-nav-grid" id="q-nav-grid"></div>
+      <hr class="divider">
+      <div style="font-size:11px;color:var(--text-dim);line-height:1.8;">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+          <div style="width:12px;height:12px;border-radius:3px;background:var(--accent);"></div> Current
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+          <div style="width:12px;height:12px;border-radius:3px;background:var(--accent-light);border:1.5px solid var(--accent-mid);"></div> Answered
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div style="width:12px;height:12px;border-radius:3px;background:var(--surface-2);border:1.5px solid var(--border);"></div> Unanswered
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let duration    = "<%= exam.duration %>";
+    let questions   = <%- JSON.stringify(questions) %>;
+    let studentId   = "<%= studentId %>";
+    let examId      = "<%= examId %>";
+    let savedData   = <%- JSON.stringify(savedAnswers) %>;  // from server (resume)
+
+    let index       = 0;
+    let userAnswers = savedData && Array.isArray(savedData) ? savedData : new Array(questions.length).fill(null);
+
+    // ── Timer ───────────────────────────────────
+    function convertToSeconds(d){ const [h,m,s]=d.split(':').map(Number); return h*3600+m*60+s; }
+    let totalSeconds = convertToSeconds(duration);
+
+    function updateTimer(){
+      let h=Math.floor(totalSeconds/3600), m=Math.floor((totalSeconds%3600)/60), s=totalSeconds%60;
+      document.getElementById('hours').textContent=String(h).padStart(2,'0');
+      document.getElementById('minutes').textContent=String(m).padStart(2,'0');
+      document.getElementById('seconds').textContent=String(s).padStart(2,'0');
+      if(totalSeconds<300){ document.getElementById('timer-display').classList.add('timer-warning'); }
+      if(totalSeconds>0){ totalSeconds--; } else { clearInterval(timerInterval); triggerSubmit(); }
+    }
+    let timerInterval = setInterval(updateTimer,1000);
+    updateTimer();
+
+    // ── Auto-save every 30s ──────────────────────
+    const saveIndicator = document.getElementById('saveIndicator');
+
+    function setSaveStatus(status, text){
+      saveIndicator.className = 'save-indicator ' + status;
+      saveIndicator.innerHTML = `<i class="fas fa-${status==='saving'?'spinner fa-spin':status==='saved'?'check-circle':'exclamation-circle'}" style="font-size:8px;"></i> ${text}`;
+    }
+
+    async function autoSave(){
+      setSaveStatus('saving', 'Saving...');
+      try {
+        const resp = await fetch(`/student/${studentId}/${examId}/autosave`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ answers: userAnswers })
+        });
+        const data = await resp.json();
+        if(data.success){
+          setSaveStatus('saved', 'Saved');
+          setTimeout(()=>setSaveStatus('','Saved'), 3000);
+        } else {
+          setSaveStatus('error', 'Save failed');
+        }
+      } catch(e) {
+        setSaveStatus('error', 'Save failed');
+      }
+    }
+
+    setInterval(autoSave, 30000);  // every 30 seconds
+
+    // ── Question Nav ─────────────────────────────
+    function buildNavGrid(){
+      const grid=document.getElementById('q-nav-grid');
+      grid.innerHTML='';
+      questions.forEach((_,i)=>{
+        const btn=document.createElement('button');
+        btn.className='q-nav-btn'+(i===index?' current':userAnswers[i]?' answered':'');
+        btn.textContent=i+1;
+        btn.onclick=()=>{ index=i; updateQuestion(); };
+        grid.appendChild(btn);
+      });
+    }
+
+    function updateAnsweredCount(){
+      document.getElementById('answered-count').textContent=userAnswers.filter(a=>a!==null).length;
+    }
+
+    function updateQuestion(){
+      document.getElementById('question-number').textContent=index+1;
+      document.getElementById('question-counter').textContent=index+1;
+      document.getElementById('question-id').textContent=questions[index].questionId;
+      document.getElementById('question-text').textContent=questions[index].question_text;
+
+      const opts=['A','B','C','D'];
+      const optKeys=['optionA','optionB','optionC','optionD'];
+      document.getElementById('options').innerHTML=opts.map((letter,i)=>`
+        <label class="option-item">
+          <input type="radio" name="option" value="${letter}" ${userAnswers[index]===letter?'checked':''}>
+          <div class="option-letter">${letter}</div>
+          <span>${questions[index][optKeys[i]]}</span>
+        </label>
+      `).join('');
+
+      document.querySelectorAll('input[name="option"]').forEach(o=>{
+        o.addEventListener('change',function(){
+          userAnswers[index]=this.value;
+          updateAnsweredCount();
+          buildNavGrid();
+        });
+      });
+
+      document.getElementById('prev-button').disabled=(index===0);
+      document.getElementById('next-button').disabled=(index===questions.length-1);
+      buildNavGrid();
+    }
+
+    document.getElementById('next-button').addEventListener('click',()=>{ if(index<questions.length-1){index++;updateQuestion();} });
+    document.getElementById('prev-button').addEventListener('click',()=>{ if(index>0){index--;updateQuestion();} });
+
+    // ── Submit ────────────────────────────────────
+    function triggerSubmit(){
+      document.getElementById('answers-input').value=JSON.stringify(userAnswers);
+      const correctAnswers=questions.map(q=>q.correct_answer);
+      let score=0;
+      for(let i=0;i<questions.length;i++){ if(userAnswers[i]===correctAnswers[i]) score++; }
+      alert(`Your Score: ${score} / ${questions.length}`);
+      fetch(`/student/${studentId}/${examId}/submitexam`,{
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({score,answers:userAnswers})
+      }).then(r=>r.json()).then(d=>console.log(d)).catch(err=>console.error(err));
+      document.getElementById('submitForm').submit();
+    }
+
+    document.getElementById('submit-button').addEventListener('click',function(e){
+      e.preventDefault();
+      triggerSubmit();
+    });
+
+    // ── Fullscreen enforcement ────────────────────
+    function enterFullscreen(){
+      document.documentElement.requestFullscreen().then(()=>{
+        document.getElementById('fsWarning').style.display='none';
+      }).catch(()=>{
+        alert("Could not enter fullscreen. Please allow fullscreen access in your browser.");
+      });
+    }
+
+    // Request fullscreen on load
+    window.addEventListener('load', ()=>{
+      enterFullscreen();
+    });
+
+    let fullscreenWarnings = 0;
+    const maxFullscreenWarnings = 2;
+
+    document.addEventListener('fullscreenchange', function(){
+      if(!document.fullscreenElement){
+        fullscreenWarnings++;
+        if(fullscreenWarnings > maxFullscreenWarnings){
+          alert("You exited fullscreen too many times. Your exam will be auto-submitted.");
+          triggerSubmit();
+        } else {
+          document.getElementById('fsWarning').style.display='flex';
+        }
+      } else {
+        document.getElementById('fsWarning').style.display='none';
+      }
+    });
+
+    // ── Anti-cheat (original) ─────────────────────
+    let tabSwitchCount=0, maxTabSwitches=3;
+
+    document.addEventListener("visibilitychange",function(){
+      if(document.hidden){
+        tabSwitchCount++;
+        if(tabSwitchCount>=maxTabSwitches){
+          alert("You have switched tabs multiple times! Your exam will be auto-submitted.");
+          triggerSubmit();
+        } else {
+          alert(`Warning! Tab switching is not allowed. (${tabSwitchCount}/${maxTabSwitches})`);
+        }
+      }
+    });
+
+    const initialWidth=window.innerWidth, initialHeight=window.innerHeight;
+    let resizeWarningShown=false;
+    window.addEventListener("resize",function(){
+      const tolerance=50;
+      if(Math.abs(window.innerWidth-initialWidth)>tolerance||Math.abs(window.innerHeight-initialHeight)>tolerance){
+        if(!resizeWarningShown){ resizeWarningShown=true; alert("Warning! Screen resizing is not allowed during the exam."); }
+        else { alert("You have violated screen size rules! Your exam will be auto-submitted."); triggerSubmit(); }
+      }
+    });
+
+    // ── Init ─────────────────────────────────────
+    buildNavGrid();
+    updateQuestion();
+    updateAnsweredCount();
+    setSaveStatus('saved', 'Saved');
+  </script>
+</body>
+</html>

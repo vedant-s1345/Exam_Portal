@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Dashboard — Exam Portal</title>
+  <link rel="stylesheet" href="/css/portal.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .brand-icon-teacher { background: var(--gold); }
+    .dot-teacher { background: var(--gold) !important; }
+    .classroom-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      display: flex; align-items: center; gap: 14px;
+      font-size: 14px; font-weight: 600; color: var(--text);
+      cursor: pointer; transition: var(--transition);
+      font-family: 'DM Sans', sans-serif; min-width: 180px; text-align: left;
+      box-shadow: var(--shadow-sm);
+    }
+    .classroom-btn:hover {
+      border-color: var(--gold-mid); background: var(--gold-light);
+      transform: translateY(-2px); box-shadow: 0 8px 24px rgba(217,119,6,0.12);
+    }
+    .classroom-btn .cls-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: var(--gold-light); border: 1.5px solid var(--gold-mid);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; color: var(--gold); flex-shrink: 0;
+    }
+  </style>
+  <script type="text/javascript">
+    function preventBack(){window.history.forward();}
+    setTimeout("preventBack()",0);
+    window.onunload=function(){null;}
+  </script>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-icon brand-icon-teacher"><i class="fas fa-chalkboard-teacher"></i></div>
+      Exam Portal
+    </div>
+    <div class="topbar-right">
+      <div class="user-pill">
+        <span class="dot dot-teacher"></span>
+        Teacher: <%= teacher.teacherId %>
+      </div>
+      <form action="/teacher/<%= teacher.teacherId %>/logout" method="post" style="margin:0">
+        <button type="submit" class="btn btn-ghost btn-sm">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="dashboard-layout">
+    <div class="sidebar">
+      <div class="sidebar-item active" style="color:var(--gold);background:var(--gold-light);border-color:var(--gold-mid);">
+        <i class="fas fa-home" style="color:var(--gold);"></i><span>Home</span>
+      </div>
+      <div class="sidebar-item"><i class="fas fa-file-alt"></i><span>Exams</span></div>
+      <div class="sidebar-item"><i class="fas fa-calendar-alt"></i><span>Calendar</span></div>
+      <div class="sidebar-item"><i class="fas fa-chart-bar"></i><span>Results</span></div>
+    </div>
+
+    <div class="main-content">
+      <div class="page-title">My Classrooms</div>
+      <div class="page-subtitle">You are assigned to <strong><%= classrooms.length %></strong> classroom<%= classrooms.length !== 1 ? 's' : '' %>.</div>
+
+      <% if(classrooms.length === 0) { %>
+        <div class="card text-center" style="padding:48px;">
+          <div style="font-size:48px;margin-bottom:16px;">🏫</div>
+          <p style="color:var(--text-dim);">No classrooms yet. Create your first one below!</p>
+        </div>
+      <% } else { %>
+        <div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:32px;">
+          <% classrooms.forEach(classroom => { %>
+            <form method="get" action="/teacher/<%= teacher.teacherId %>/manageClassroom/<%= classroom.classroomId %>/viewstudents" style="margin:0">
+              <button type="submit" class="classroom-btn">
+                <div class="cls-icon"><i class="fas fa-chalkboard"></i></div>
+                <div>
+                  <div style="font-size:12px;color:var(--text-dim);font-weight:500;">Classroom</div>
+                  <div><%= classroom.classroomId %></div>
+                </div>
+              </button>
+            </form>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <hr class="divider">
+      <form method="post" action="/teacher/<%= teacher.teacherId %>/manageClassroom" style="margin:0">
+        <button type="submit" class="btn btn-gold">
+          <i class="fas fa-tasks"></i> Manage All Classrooms
+        </button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

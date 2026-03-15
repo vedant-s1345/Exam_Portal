@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard — Exam Portal</title>
+  <link rel="stylesheet" href="/css/portal.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script type="text/javascript">
+    function preventBack(){window.history.forward();}
+    setTimeout("preventBack()",0);
+    window.onunload=function(){null;}
+  </script>
+  <style>
+    .toast {
+      position: fixed; top: 72px; right: 20px; z-index: 999;
+      background: var(--danger-light); border: 1.5px solid #fca5a5;
+      color: var(--danger); border-radius: var(--radius);
+      padding: 14px 20px; font-size: 13.5px; font-weight: 600;
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: var(--shadow); animation: slideDown 0.3s ease both;
+      max-width: 360px;
+    }
+    .toast.hide { animation: slideUp 0.3s ease both; }
+    @keyframes slideDown { from{opacity:0;transform:translateY(-12px)} to{opacity:1;transform:translateY(0)} }
+  </style>
+</head>
+<body>
+  <% if(message === 'already_attempted') { %>
+    <div class="toast" id="toast">
+      <i class="fas fa-ban"></i>
+      You have already attempted exam <strong><%= messageExamId %></strong>.
+    </div>
+    <script>setTimeout(()=>{ document.getElementById('toast').classList.add('hide'); setTimeout(()=>document.getElementById('toast').remove(),300); }, 4000);</script>
+  <% } %>
+
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-icon"><i class="fas fa-graduation-cap"></i></div>
+      Exam Portal
+    </div>
+    <div class="topbar-right">
+      <div class="user-pill">
+        <span class="dot"></span>
+        <%= student.studentId %>
+      </div>
+      <form method="post" action="/student/<%= student.studentId %>/logout" style="margin:0">
+        <button type="submit" class="btn btn-ghost btn-sm">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="dashboard-layout">
+    <div class="sidebar">
+      <div class="sidebar-item active"><i class="fas fa-home"></i><span>Home</span></div>
+      <div class="sidebar-item"><i class="fas fa-file-alt"></i><span>Exams</span></div>
+      <div class="sidebar-item"><i class="fas fa-calendar-alt"></i><span>Calendar</span></div>
+      <div class="sidebar-item"><i class="fas fa-chart-bar"></i><span>Results</span></div>
+    </div>
+
+    <div class="main-content">
+      <div class="page-title">Assigned Exams</div>
+      <div class="page-subtitle">You have <strong><%= exams.length %></strong> exam<%= exams.length !== 1 ? 's' : '' %> waiting.</div>
+
+      <% if(exams.length === 0) { %>
+        <div class="card text-center" style="padding:56px;">
+          <div style="font-size:48px;margin-bottom:16px;">📋</div>
+          <div style="color:var(--text-dim);font-size:15px;">No exams assigned yet. Check back later!</div>
+        </div>
+      <% } else { %>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;">
+          <% exams.forEach((exam, index) => { %>
+            <div class="exam-card animate-fade-in" style="animation-delay:<%= index * 0.07 %>s">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="badge badge-accent"><i class="fas fa-book"></i> &nbsp;<%= exam.subject %></span>
+                <span style="font-size:11px;color:var(--text-muted);">ID: <%= exam.examId %></span>
+              </div>
+              <div class="exam-card-title"><%= exam.subject %></div>
+              <div class="exam-card-meta"><i class="fas fa-chalkboard"></i> Classroom <%= exam.classroomId %></div>
+              <div class="exam-card-meta"><i class="fas fa-user-tie"></i> Teacher <%= exam.teacherId %></div>
+              <form method="post" action="/student/<%= student.studentId %>/<%= exam.examId %>/giveexam" style="margin-top:8px;">
+                <button type="submit" class="btn btn-primary btn-block">
+                  <i class="fas fa-pen-alt"></i> Start Exam
+                </button>
+              </form>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</body>
+</html>

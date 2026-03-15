@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exam Portal — Welcome</title>
+  <link rel="stylesheet" href="/css/portal.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body { background: var(--bg); }
+    .landing {
+      min-height: 100vh; display: flex;
+      flex-direction: column; align-items: center; justify-content: center;
+      gap: 52px; padding: 20px; position: relative;
+    }
+    .landing-header { text-align: center; animation: slideUp 0.5s ease both; }
+    .portal-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--accent-light); border: 1.5px solid var(--accent-mid);
+      border-radius: 999px; padding: 6px 16px;
+      font-size: 12px; font-weight: 700; color: var(--accent);
+      letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 20px;
+    }
+    .landing h1 {
+      font-size: clamp(36px, 6vw, 60px); font-weight: 800;
+      letter-spacing: -0.04em; color: var(--text); line-height: 1.1;
+    }
+    .landing h1 span { color: var(--accent); }
+    .landing-sub { font-size: 15px; color: var(--text-dim); margin-top: 10px; }
+    .role-cards { display: flex; gap: 24px; animation: slideUp 0.5s ease 0.12s both; }
+    .role-card {
+      width: 240px; background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px 28px; display: flex; flex-direction: column;
+      align-items: center; gap: 16px; transition: var(--transition);
+      text-align: center; box-shadow: var(--shadow-sm);
+    }
+    .role-card.student:hover { border-color: var(--accent-mid); transform: translateY(-6px); box-shadow: 0 16px 40px rgba(79,70,229,0.15); }
+    .role-card.teacher:hover { border-color: var(--gold-mid); transform: translateY(-6px); box-shadow: 0 16px 40px rgba(217,119,6,0.15); }
+    .role-icon { width: 72px; height: 72px; border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 28px; }
+    .role-card.student .role-icon { background: var(--accent-light); color: var(--accent); border: 1.5px solid var(--accent-mid); }
+    .role-card.teacher .role-icon { background: var(--gold-light); color: var(--gold); border: 1.5px solid var(--gold-mid); }
+    .role-title { font-size: 18px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+    .role-desc { font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+    .role-btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 20px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 700; transition: var(--transition);
+      border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; width: 100%;
+    }
+    .role-card.student .role-btn { background: var(--accent); color: #fff; }
+    .role-card.student .role-btn:hover { background: var(--accent-hover); box-shadow: 0 4px 14px rgba(79,70,229,0.3); }
+    .role-card.teacher .role-btn { background: var(--gold); color: #fff; }
+    .role-card.teacher .role-btn:hover { background: #b45309; }
+    @media(max-width:560px){ .role-cards{flex-direction:column;align-items:center;} .role-card{width:100%;max-width:300px;} }
+  </style>
+</head>
+<body>
+  <div class="landing">
+    <div class="landing-header">
+      <div class="portal-badge"><i class="fas fa-graduation-cap"></i> Online Exam Portal</div>
+      <h1>Learn. Assess.<br><span>Succeed.</span></h1>
+      <p class="landing-sub">A seamless platform for teachers and students.</p>
+    </div>
+    <div class="role-cards">
+      <div class="role-card student">
+        <div class="role-icon"><i class="fas fa-user-graduate"></i></div>
+        <div class="role-title">Student</div>
+        <p class="role-desc">Access assigned exams, take tests, and view your results.</p>
+        <button class="role-btn" onclick="window.location.href='student_login'">
+          Continue as Student <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+      <div class="role-card teacher">
+        <div class="role-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+        <div class="role-title">Teacher</div>
+        <p class="role-desc">Create classrooms, manage exams, upload questions and grades.</p>
+        <button class="role-btn" onclick="window.location.href='teacher_login'">
+          Continue as Teacher <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
