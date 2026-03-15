@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        #outer{
+    height: 240px;
+    width: 400px;
+    text-align:center;
+    position: fixed;
+    bottom: 43%;
+    left: 35%;
+    border-radius: 5px;
+    background-color:#A0C878;
+    z-index: 3;
+    padding-bottom: 30px;
+
+
+}       
+button:hover{
+    background-color: #008CBA;
+    color: white;
+}
+button:active{
+    transform: translateY(5px);
+    box-shadow: 0px 0px 8px rgb(45, 44, 44);
+}
+button{
+    border-radius: 10px;
+    background-color: white;
+    color:  #008CBA;
+    border: 2px solid  #008CBA;
+    font-size: 17px;
+    padding: 7px 32px;
+    transition-duration: 0.4s;
+    
+    
+}
+label{
+    font-size:20px ;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+   
+}
+body{
+    background-image:url("/images/create_classroom.jpg");
+    background-size: cover;
+}
+input {
+    border: none;
+    border-bottom: 2px solid black;
+    outline: none;
+    width: 200px;
+    padding: 5px;
+    font-size: 16px;
+    transition: border-bottom 0.3s ease-in-out;
+    background: transparent;
+}
+
+input:focus {
+    border-bottom: 2px solid blue; /* Changes color on focus */
+}
+
+    </style>
+</head>
+<body>
+    <div id="outer">
+        <h1>Create Classroom :</h1>
+        <form method="post" action="/teacher/<%= teacherId %>/manageClassroom/createClassroom/addteachertoclassroom">
+        <br><br><label for="creatingteacherId">Teacher ID : </label>
+        <input type="text" name="creatingteacherId"><br>
+        <label for="classroomId">Classroom ID : </label>
+        <input type="text" name="classroomId"><br><br><br>
+        <button type="submit">ADD STUDENTS</button>
+    </form></div>
+</body>
+</html>

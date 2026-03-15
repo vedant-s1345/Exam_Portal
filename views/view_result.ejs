@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Results</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to bottom right, #e6f0ff, #ffffff);
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        h1 {
+            text-align: center;
+            color: #004080;
+            margin-bottom: 30px;
+        }
+
+        table {
+            margin: 0 auto;
+            border-collapse: collapse;
+            width: 70%;
+            background-color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 64, 128, 0.15);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 14px 20px;
+            border: 1px solid #d9e6f2;
+            text-align: center;
+            color: #003366;
+        }
+
+        thead {
+            background-color: #cce0ff;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f2f7ff;
+        }
+
+        tbody tr:hover {
+            background-color: #e0efff;
+        }
+    </style>
+</head>
+<body>
+    <h1>Student Exam Results</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Student ID</th>
+                <th>Marks</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% for(result_one of results) { %>
+                <tr>
+                    <td><%= result_one.studentId %></td>
+                    <td><%= result_one.result %></td>
+                </tr>
+            <% } %>
+        </tbody>
+    </table>
+</body>
+</html>
